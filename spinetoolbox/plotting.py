@@ -12,13 +12,15 @@
 
 """Functions for plotting on PlotWidget."""
 
+from contextlib import contextmanager
 import datetime
 import functools
 from importlib import resources
 from itertools import starmap
 from operator import attrgetter, methodcaller
 import re
-from typing import Iterable, Literal, NamedTuple, TypeVar, TYPE_CHECKING
+from typing import Iterable, Literal, NamedTuple, Sequence, TypeVar, TYPE_CHECKING
+
 from bokeh.core.properties import String
 from bokeh.embed import file_html
 from bokeh.layouts import column, gridplot, row
@@ -42,8 +44,10 @@ from bokeh.util.compiler import TypeScript
 import numpy as np
 import pandas as pd
 from PySide6.QtCore import QSize
+
+from spinedb_api import Array, DateTime, IndexedValue, Map, ParameterValueFormatError
 from spinedb_api.dataframes import to_dataframe
-from .mvcmodels.shared import PARAMETER_VALUE_ROLE
+from .mvcmodels.shared import PARSED_ROLE, PARAMETER_VALUE_ROLE
 
 if TYPE_CHECKING:
     from .widgets.plot_widget import PlotWidget
@@ -637,11 +641,138 @@ def plot_pivot_table_selection(model, model_indexes, plot_widget=None):
     """
     if not model_indexes:
         raise PlottingError("Nothing to plot.")
-    dfs = [
-        to_dataframe(model.index(i.row(), i.column()).data(PARAMETER_VALUE_ROLE))
-        for i in sorted(model_indexes, key=methodcaller("row"))
-    ]
-    return plot_data(dfs, plot_widget)
+    source_model = model.sourceModel()
+
+    def display_row(row):
+        return row + 1 - source_model.headerRowCount()
+
+    cols: list[tuple[str, ...]] = []
+    rows: list[tuple] = []
+    for model_index in sorted(map(model.mapToSource, model_indexes), key=methodcaller("row")):
+        row = display_row(model_index.row())
+        value = _get_parsed_value(model_index, row)
+
+        if value is None:
+            continue
+
+        with annotate_exception_w_row(row):
+            hdrs, batch = _row_batch(value)
+        object_names, parameter_name, alternative_name, db_name = source_model.all_header_names(model_index)
+        indexes = (db_name, parameter_name, *object_names, alternative_name)
+
+        cols.append(_pivot_index_names(len(indexes)) + tuple(hdrs))
+        rows.extend([indexes + tuple(row_values) for row_values in batch])
+
+    _match = list(map(lambda i: i == cols[0], cols[1:]))
+    if not all(_match):
+        row = _match.index(False)
+        raise PlottingError(f"mismatching columns at row {row + 2}: {cols[0]} != {cols[row+1]}")
+
+    df = pd.DataFrame(rows, columns=cols[0])
+    return plot_data([df], plot_widget)
+
+
+def _get_parsed_value(model_index, row):
+    """Gets parsed value from model.
+
+    Args:
+        model_index (QModelIndex): model index
+        row (int): display row
+
+    Returns:
+        Any: parsed value
+
+    Raises:
+        PlottingError: raised if parsing of value failed
+    """
+    match model_index.data(PARSED_ROLE):
+        case ParameterValueFormatError() as err:
+            raise PlottingError(f"Failed to plot row {row}:\n{err}")
+        case value:
+            return value
+
+
+def _pivot_index_names(n_idx_cols) -> tuple[str, ...]:
+    """Gathers index names from pivot table.
+
+    Args:
+        n_idx_cols (int): number of index columns
+
+    Returns:
+        tuple of str: names corresponding to given indexes
+    """
+    if n_idx_cols == 4:
+        return "database", "parameter_name", "object_name", "alternative_name"
+
+    object_cols = tuple(f"object_{d}_name" for d in range(1, n_idx_cols - 2))
+    return ("database", "parameter_name", *object_cols, "alternative_name")
+
+
+def as_float(val):
+    """Coerce to float for plotting.
+
+    Args:
+        val (int|float): any numerical value
+
+    Raises:
+        PlottingError: when coercion fails, typically when None
+
+    """
+    try:
+        return float(val)
+    except PlottingError as error:
+        raise ValueError("cannot plot null values") from error
+
+
+def _flatten(value, top, drop_array_index) -> tuple[list[str], Sequence[Sequence[float | str]]]:
+    if isinstance(value, Map):
+        columns, rows = None, []
+        for index, child in zip(value.indexes, value.values):
+            child_columns, child_rows = _flatten(child, False, drop_array_index)
+            columns = child_columns if columns is None else columns
+            if isinstance(index, DateTime):
+                index: datetime.datetime = index.value
+            rows.extend([[index, *row] for row in child_rows])
+        return [value.index_name, *(columns or ["value"])], rows
+    if isinstance(value, IndexedValue):
+        if top and drop_array_index and isinstance(value, Array):
+            return ["value"], [[as_float(v)] for v in value.values]
+        return [value.index_name, "value"], [[i, as_float(v)] for i, v in zip(value.indexes, value.values)]
+    return ["value"], [[as_float(value)]]
+
+
+def _row_batch(y) -> tuple[list[str], Sequence[Sequence[float | datetime.datetime | str]]]:
+    """Expands parameter value to a batch of rows.
+
+    Args:
+        y (Any): parameter value
+
+    Returns:
+        [<column-names>], [[]]
+    """
+    try:
+        if isinstance(y, IndexedValue):
+            return _flatten(y, top=True, drop_array_index=True)
+        return ["value"], [[float(y)]]
+    except ValueError as error:
+        raise PlottingError(str(error)) from error
+    except TypeError as error:
+        if isinstance(y, DateTime):
+            return ["value"], [[y.value]]
+        raise PlottingError(f"couldn't convert {type(y).__name__} to float.") from error
+
+
+@contextmanager
+def annotate_exception_w_row(row):
+    """Adds row information to PlottingError if it is raised in the with block.
+
+    Args:
+        row (int): row
+    """
+    try:
+        yield None
+    except PlottingError as error:
+        raise PlottingError(f"Failed to plot row {row}:\n{error}") from error
 
 
 def plot_db_mngr_items(items, _db_maps, _db_name_registry, plot_widget=None):
