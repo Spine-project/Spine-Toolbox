@@ -77,7 +77,7 @@ compat_types = {
 }
 
 # Regex pattern to indentify numerical sequences encoded as string
-SEQ_PAT = re.compile(r"^([a-zA-Z])([0-9]+)$")
+SEQ_PAT = re.compile(r"^([tTpP])([0-9]+)$")
 STR_TYPES = (
     object,
     pd.StringDtype(na_value=pd.NA),
