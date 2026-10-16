@@ -40,7 +40,7 @@ from bokeh.models import (
 from bokeh.palettes import TolRainbow
 from bokeh.plotting import figure
 from bokeh.resources import INLINE
-from bokeh.util.compiler import TypeScript
+from bokeh.util.compiler import JavaScript
 import numpy as np
 import pandas as pd
 from PySide6.QtCore import QSize
@@ -413,7 +413,7 @@ class NamedCustomAction(CustomAction):
 
     """
 
-    __implementation__ = TypeScript(get_resource("named_custom_action.ts"))
+    __implementation__ = JavaScript(get_resource("named_custom_action.js"))
 
     tool_label = String(
         default="Custom Action",
