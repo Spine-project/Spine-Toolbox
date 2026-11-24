@@ -25,15 +25,18 @@ from bokeh.core.properties import String
 from bokeh.embed import file_html
 from bokeh.layouts import column, gridplot, row
 from bokeh.models import (
-    Row,
+    Column,
     ColumnDataSource,
     CustomAction,
     CustomJS,
     DataTable,
     FactorRange,
+    GridPlot,
     HoverTool,
     Legend,
+    Plot,
     RangeTool,
+    Row,
     SaveTool,
     TableColumn,
 )
@@ -210,6 +213,10 @@ def plot_data(dfs: list[pd.DataFrame], plot_widget: "PlotWidget | None" = None, 
 
     Returns:
         a PlotWidget object
+
+    Raises:
+        PlottingError: when an unsupported data shape is provided
+
     """
     if plot_widget is None:
         from .widgets.plot_widget import PlotWidget
@@ -229,24 +236,8 @@ def plot_data(dfs: list[pd.DataFrame], plot_widget: "PlotWidget | None" = None, 
     if sdf.empty:
         return plot_widget
 
-    nplots, seq_cols = get_variants(sdf)
-
     plot_title = "|".join(starmap(lambda k, v: f"{k}={v}", common.items()))
-    match nplots.empty, seq_cols.empty, seq_cols.shape:
-        case True, False, (seq_len, _):
-            # seq-only line plot; array, ts, etc
-            plot = plot_overlayed(sdf, nplots, plot_title, **selections)
-        case False, False, (seq_len, _) if seq_len > 5:
-            # categorical & seq, overlayed line plot: map w/ series (5+)
-            plot = plot_overlayed(sdf, nplots, plot_title, **selections)
-        case False, False, (seq_len, _):
-            # categorical & seq, bar chart: map w/ short series
-            plot = plot_barchart(sdf, plot_title, **selections)
-        case False, True, _:
-            # categorical-only, bar charts: map w/ single values
-            plot = plot_barchart(sdf, plot_title, **selections)
-        case _:
-            raise ValueError(f"unhandled case:\n{nplots=}\n{seq_cols=}")
+    plot = bokeh_plot_layout(sdf, plot_title=plot_title, **selections)
 
     size = plot_widget.size()
     # Resize to an absolute target, never relative to the current size, so
@@ -263,6 +254,42 @@ def plot_data(dfs: list[pd.DataFrame], plot_widget: "PlotWidget | None" = None, 
     plot_widget.write(file_html(plot, INLINE, plot_title))
 
     return plot_widget
+
+
+def bokeh_plot_layout(sdf: pd.DataFrame, plot_title: str, **selections):
+    """Inspect the squeezed df, and layout the plot as per its shape.
+
+    Args:
+        sdf (pandas.DataFrame): single valued columns removed from df.
+        plot_title (str): plot title
+        **selections: additional selections used to subset the df.
+
+    Returns:
+        plot (Row | Column): bokeh layout with the plot
+
+    Raises:
+        PlottingError: when an unsupported data shape is provided
+
+    """
+    nplots, seq_cols = get_variants(sdf)
+
+    match nplots.empty, seq_cols.empty, seq_cols.shape:
+        case True, False, (seq_len, _):
+            # seq-only line plot; array, ts, etc
+            plot = plot_overlayed(sdf, nplots, plot_title, **selections)
+        case False, False, (seq_len, _) if seq_len > 5:
+            # categorical & seq, overlayed line plot: map w/ series (5+)
+            plot = plot_overlayed(sdf, nplots, plot_title, **selections)
+        case False, False, (seq_len, _):
+            # categorical & seq, bar chart: map w/ short series
+            plot = plot_barchart(sdf, plot_title, **selections)
+        case False, True, _:
+            # categorical-only, bar charts: map w/ single values
+            plot = plot_barchart(sdf, plot_title, **selections)
+        case _:
+            raise ValueError(f"unhandled case:\n{nplots=}\n{seq_cols=}")
+
+    return plot
 
 
 class Palette:
@@ -457,7 +484,9 @@ def _get_default_selections(sdf: pd.DataFrame) -> dict:
     return {col: val for i, (col, val) in enumerate(row._asdict().items()) if i < (ncols - 3)}
 
 
-def plot_overlayed(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, *, max_points: int = 1_000, **selections):
+def plot_overlayed(
+    sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, *, max_points: int = 1_000, **selections
+) -> Row | Column:
     match sdf.shape:
         case _, 2:
             # FIXME: support single column data
@@ -533,7 +562,7 @@ def plot_overlayed(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, *, max_p
     return column(fig, select, sizing_mode="stretch_both")
 
 
-def plot_barchart(sdf: pd.DataFrame, title: str):
+def plot_barchart(sdf: pd.DataFrame, title: str) -> Plot | GridPlot:
     # NOTE: {x,y}_label is also used to refer to the data in the
     # source (df, grouped df, cds)
     y_label = sdf.columns[-1]
