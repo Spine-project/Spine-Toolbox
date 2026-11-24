@@ -184,6 +184,8 @@ def get_variants(sdf: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     TODO: do more fine grained plot types based on data types
 
     """
+    if sdf.shape[1] < 2:
+        raise PlottingError(f"{sdf.shape[1]} columns: require minimum 2 to plot")
     # last column has values (y axis)
     idx_cols = sdf.columns[:-1]
     idx_cols_df = sdf.loc[:, idx_cols].drop_duplicates()
