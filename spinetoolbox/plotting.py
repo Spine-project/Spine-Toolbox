@@ -504,24 +504,15 @@ def plot_overlayed(
                 # FIXME: warn & fallback, instead of raising an error
                 raise PlottingError(f"{query_cols=} != {factors=}: query doesn't match data")
 
-            grouped = sdf.groupby(_cols)
-            if ncols == 4 and not isinstance(next(iter(grouped.groups)), tuple):
-                # FIXME: Pandas groupby creates scalar group keys when grouping over a single column
-                ks = list(grouped.groups)
-                for k in ks:
-                    v = grouped.groups.pop(k)
-                    grouped.groups.update([((k,), v)])
-
             selector = get_dim_selector(nplots)
-
-            title = "|".join(
-                [
-                    title,
-                    *(f"{k}={v}" for k, v in selections.items()),
-                ]
-            )
+            title = "|".join([title, *(f"{k}={v}" for k, v in selections.items())])
             idx = tuple(selections.values())
-            sdf = sdf.loc[grouped.groups[idx]].drop(_cols, axis=1)
+            # NOTE: Pandas (<4) keys are scalar for single-column
+            # groupby, tuples otherwise; normalized to tuples; from
+            # Pandas>=4, it'll be normalized by defafult.
+            grouped = sdf.groupby(_cols[0] if len(_cols) == 1 else _cols)
+            groups = {k if isinstance(k, tuple) else (k,): v for k, v in grouped.groups.items()}
+            sdf = sdf.loc[groups[idx]].drop(_cols, axis=1)
             nplots = nplots.drop(_cols, axis=1).drop_duplicates()
             plot = plot_overlayed(sdf, nplots, title, max_points=max_points)
             return row(plot, selector, sizing_mode="scale_width")
