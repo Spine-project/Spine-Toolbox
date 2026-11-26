@@ -23,7 +23,7 @@ from typing import Iterable, Literal, NamedTuple, Sequence, TypeVar, TYPE_CHECKI
 
 from bokeh.core.properties import String
 from bokeh.embed import file_html
-from bokeh.layouts import column, gridplot, row
+from bokeh.layouts import column, row
 from bokeh.models import (
     Column,
     ColumnDataSource,
@@ -31,7 +31,6 @@ from bokeh.models import (
     CustomJS,
     DataTable,
     FactorRange,
-    GridPlot,
     HoverTool,
     Legend,
     Plot,
@@ -282,10 +281,10 @@ def bokeh_plot_layout(sdf: pd.DataFrame, plot_title: str, **selections):
             plot = plot_overlayed(sdf, nplots, plot_title, **selections)
         case False, False, (seq_len, _):
             # categorical & seq, bar chart: map w/ short series
-            plot = plot_barchart(sdf, plot_title, **selections)
+            plot = plot_barchart(sdf, nplots, plot_title, **selections)
         case False, True, _:
             # categorical-only, bar charts: map w/ single values
-            plot = plot_barchart(sdf, plot_title, **selections)
+            plot = plot_barchart(sdf, nplots, plot_title, **selections)
         case _:
             raise ValueError(f"unhandled case:\n{nplots=}\n{seq_cols=}")
 
@@ -562,7 +561,7 @@ def plot_overlayed(
     return column(fig, select, sizing_mode="stretch_both")
 
 
-def plot_barchart(sdf: pd.DataFrame, title: str) -> Plot | GridPlot:
+def plot_barchart(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, **selections) -> Row | Plot:
     # NOTE: {x,y}_label is also used to refer to the data in the
     # source (df, grouped df, cds)
     y_label = sdf.columns[-1]
@@ -592,16 +591,18 @@ def plot_barchart(sdf: pd.DataFrame, title: str) -> Plot | GridPlot:
             fig = figure(x_range=x_range, **fig_opts)
             fig.xaxis.group_label_orientation = np.pi / 2
         case _, ncols if ncols > 3:
-            # FIXME: probably doesn't work for ncols == 4
-            grouped = sdf.groupby(sdf.columns[:-3].to_list())
-            figs = [
-                plot_barchart(
-                    sdf.loc[idx, sdf.columns[-3:]],
-                    "|".join([title, *(f"{k}={v}" for k, v in zip(sdf.columns[:-3], vals))]),
-                )
-                for vals, idx in grouped.groups.items()
-            ]
-            return gridplot(figs, ncols=2)
+            selections = selections if len(selections) else _get_default_selections(sdf)
+            cols = list(selections)
+            mask = sdf[cols].eq(pd.Series(selections)).all(axis=1)
+            selector = get_dim_selector(nplots)
+            title = "|".join(
+                [
+                    title,
+                    *(f"{k}={v}" for k, v in selections.items()),
+                ]
+            )
+            plot = plot_barchart(sdf.loc[mask].drop(cols, axis=1), nplots.drop(cols, axis=1).drop_duplicates(), title)
+            return row(plot, selector, sizing_mode="scale_width")
         case shape:
             raise RuntimeError(f"plot_barchart: unsupported {shape=}")
 
