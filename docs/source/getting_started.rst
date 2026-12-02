@@ -198,7 +198,7 @@ in the **Event Log**. The **Console** contains the output produced by the execut
 
 .. note::
 
-   For more information about setting up consoles in Spine Toolbox, see :ref:`Setting up Consoles and External Tools`.
+   For more information about setting up consoles in Spine Toolbox, see :ref:`configuring tool execution`.
 
 Congratulations! You have successfully executed your first Spine Toolbox project.
 

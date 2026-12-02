@@ -1,4 +1,4 @@
-.. Setting up Consoles and External Tools
+.. Configuring Tool Execution
 
 .. |browse| image:: ../../spinetoolbox/ui/resources/menu_icons/folder-open-solid.svg
             :width: 16
@@ -7,19 +7,34 @@
 .. |stop| image:: ../../spinetoolbox/ui/resources/menu_icons/stop-circle-regular.svg
             :width: 16
 
-.. _Setting up Consoles and External Tools:
+.. _configuring tool execution:
 
-**************************************
-Setting up Consoles and External Tools
-**************************************
+**************************
+Configuring Tool Execution
+**************************
 
-This section describes how to configure and use Python, Julia, GAMS, and Executable Tools.
+This section describes how Tool execution is configured in Spine Toolbox, including execution methods, Jupyter
+kernels, GAMS integration, and Executable Tools.
 
 Please also see :ref:`spineopt installation guide` and
 :ref:`Executing Projects`.
 
 .. contents::
    :local:
+
+Tool execution and output
+*************************
+
+When a Tool is executed, Spine Toolbox captures its output and displays it within the application.
+
+Python and Julia Tools open a Console in the **Console** dock widget. Tool output, including error messages, is
+displayed there regardless of whether the Tool is executed using an interpreter, executable, or Jupyter kernel.
+
+GAMS Tools and Executable Tools do not open an interactive Console. Instead, their standard output and error output
+are displayed in the **Event Log** dock widget.
+
+Global execution settings
+*************************
 
 +-----------------+--------------------------------------------+
 | Tool type       | Supported execution methods                |
@@ -31,7 +46,7 @@ Please also see :ref:`spineopt installation guide` and
 +-----------------+--------------------------------------------+
 | GAMS Tool       | GAMS executable                            |
 +-----------------+--------------------------------------------+
-| Executable Tool | External executable, shell command         |
+| Executable Tool | Direct execution, shell command            |
 +-----------------+--------------------------------------------+
 
 Only Python and Julia Tools support multiple execution methods. GAMS Tools and Executable Tools use the execution
@@ -45,7 +60,6 @@ Execution settings can be configured globally on the **Tools** page in **File ->
 
 These settings define the default execution method and associated execution options for each Tool type.
 
-
 Overriding global execution settings
 ************************************
 
@@ -54,7 +68,7 @@ Python and Julia Tools can override the global execution settings.
 In **Tool Properties**, the **Execution method** setting determines whether the Tool uses the global execution
 settings or a Tool-specific execution method and configuration.
 
-For Python tools, the following options are available.
+For Python Tools, the following options are available.
 
 .. figure:: img/execution_methods/tool_properties_python_default_cropped.png
    :width: 350px
@@ -100,7 +114,7 @@ Python
 Python interpreter
 ------------------
 
-When the **Python interpreter** execution method is selected, Spine Toolbox executes the Tool using the selected
+When the **Python interpreter** execution method is selected, Spine Toolbox executes the Tool using the configured
 Python interpreter.
 
 Python interpreters can be managed on the **Tools** page in **File -> Settings**. To add a Python interpreter, click
@@ -177,7 +191,7 @@ Julia executable & environment
 ------------------------------
 
 When the **Julia executable & environment** execution method is selected, Spine Toolbox executes the Tool using the
-selected Julia executable and Julia environment.
+configured Julia executable and Julia environment.
 
 Julia executables and environments can be managed on the **Tools** page in **File -> Settings**.
 
@@ -247,8 +261,8 @@ and **IJulia** documentation.
    The kernel specification created by Spine Toolbox is associated with the selected Julia executable and Julia
    project. If either changes, a new kernel specification may need to be created.
 
-Using Conda Environments
-************************
+Conda Environments
+******************
 
 Spine Toolbox can use Jupyter kernels created outside the application, including kernels associated with Conda
 environments.
@@ -285,45 +299,6 @@ the appropriate Jupyter, **ipykernel**, or **IJulia** documentation for details.
    If you create new Conda environments or register additional Jupyter kernels while Spine Toolbox is running,
    restarting the application may be necessary before the new kernels become visible.
 
-Console output
-**************
-
-When a Python, Julia, GAMS, or Executable Tool is executed, Spine
-Toolbox opens a Console in the **Console** dock widget to display the
-Tool's output and any error messages.
-
-Tools executed using the **Python interpreter** or
-**Julia executable & environment** execution methods run in a process
-managed by Spine Toolbox and display their output in the Console dock.
-
-Tools executed using the **Jupyter kernel** execution method run through
-the selected Jupyter kernel. Their output is also displayed in the
-Console dock widget.
-
-Detached Consoles
-*****************
-
-Detached Jupyter Consoles can be opened from the **Consoles** menu.
-
-The menu is populated dynamically with the Jupyter kernels available on your system. Unlike Tool execution Consoles,
-detached Consoles are not associated with any Tool or workflow item.
-
-Detached Consoles are useful for experimenting with code, verifying that a kernel has access to the required
-packages, testing scripts, or debugging issues before executing a complete workflow.
-
-.. image:: img/execution_methods/jupyter_consoles_menu.png
-   :align: center
-   :width: 55%
-
-Officially, Spine Toolbox supports Python and Julia Jupyter kernels. Other Jupyter kernels may also work in detached
-Consoles if they are installed on the system. However, their use is not officially supported and has not been
-extensively tested.
-
-For more information about Jupyter kernels, see the official Jupyter documentation:
-
-* https://docs.jupyter.org/en/latest/projects/kernels.html
-* https://github.com/jupyter/jupyter/wiki/Jupyter-kernels
-
 GAMS
 ****
 
@@ -351,15 +326,62 @@ Executable
 
 Executable Tools can be used to execute external programs and shell commands as part of a Spine Toolbox workflow.
 
-To execute a program directly, select the executable as the Tool's main program file and provide any required
-arguments in the **Command line arguments** field.
+Like other Tool types, Executable Tools require a **Tool Specification**. The Tool Specification may define a default
+program to execute. Alternatively, a command can be specified directly in **Tool Properties** instead of using a
+program defined in the Tool Specification.
 
-Alternatively, select **No shell** and enter the executable path and its arguments directly in the **Command** field.
+Execution settings are configured in **Tool Properties** using the **Shell** setting and, when no main program is
+defined, the **Command** field.
 
-To execute a shell command, enter the command in the **Command** field and select the appropriate shell for your
-operating system.
+The available **Shell** options depend on the operating system:
 
-The example below shows an Executable Tool configured to run the ``dir`` command using ``cmd.exe``.
+* **Direct execution** executes the specified program directly.
+* **Command Prompt** executes the command using the Windows Command Prompt.
+* **PowerShell** executes the command using Windows PowerShell.
+* **bash** executes the command using the Bash shell on non-Windows platforms.
 
-.. image:: img/execution_methods/executable_tool_spec_dir_runner.png
+When **Direct execution** is selected, Spine Toolbox executes the program specified either in the
+**Tool Specification** or in the **Tool Properties**.
+
+When no main program is defined, the command specified in **Tool Properties** is executed either directly or through
+the selected shell, depending on the **Shell** setting.
+
+The example below shows a minimal Executable Tool configured to execute the ``dir`` command using **Command Prompt**.
+
+First, create a simple Tool Specification using the Tool Specification Editor.
+
+.. image:: img/execution_methods/minimal_executable_tool_spec.png
+ :align: center
+ :width: 50%
+
+Next, assign the ``executable_tool`` specification to a Tool. Select the Tool in **Design View**, then in
+**Tool Properties** select **Command Prompt** as the shell and enter ``dir`` in the **Command** field.
+
+.. image:: img/execution_methods/minimal_executable_tool.png
+ :align: center
+ :width: 50%
+
+Detached Consoles
+*****************
+
+Detached Jupyter Consoles provide an interactive environment that is independent of any Tool or workflow item. They
+can be opened from the **Consoles** menu.
+
+The menu is populated dynamically with the Jupyter kernels available on your system. Unlike Tool execution Consoles,
+detached Consoles are not associated with any Tool or workflow item.
+
+Detached Consoles are useful for experimenting with code, verifying that a kernel has access to the required
+packages, testing scripts, or debugging issues before executing a complete workflow.
+
+.. image:: img/execution_methods/jupyter_consoles_menu.png
    :align: center
+   :width: 55%
+
+Officially, Spine Toolbox supports Python and Julia Jupyter kernels. Other Jupyter kernels may also work in detached
+Consoles if they are installed on the system. However, their use is not officially supported and has not been
+extensively tested.
+
+For more information about Jupyter kernels, see the official Jupyter documentation:
+
+* https://docs.jupyter.org/en/latest/projects/kernels.html
+* https://github.com/jupyter/jupyter/wiki/Jupyter-kernels

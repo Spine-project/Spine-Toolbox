@@ -16,7 +16,7 @@ You can open Spine Toolbox settings from the main window menu **File -> Settings
 pressing **Ctrl+,**. Settings are categorized into five tabs;
 *General*, *Tools*, *Db editor*, *Spec. editors* and *Engine*.
 In addition to application settings, each project item has user adjustable
-properties (See :ref:`Project Items`). See also :ref:`Setting up Consoles and External Tools`
+properties (See :ref:`Project Items`). See also :ref:`configuring tool execution`
 for more information on how to set up Consoles and external Tools.
 
 .. contents::
@@ -164,7 +164,7 @@ Settings in the **Conda** group:
 - **Miniconda executable** If you want to run Python Tools in a Conda environment, you can set the path
   to your Conda executable here.
 
-See :ref:`Setting up Consoles and External Tools` for more information and examples.
+See :ref:`configuring tool execution` for more information and examples.
 
 .. _DB editor settings:
 

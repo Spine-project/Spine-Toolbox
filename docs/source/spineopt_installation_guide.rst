@@ -177,4 +177,4 @@ in the SpineOpt documentation. You can also explore the `tutorials
 <https://spine-tools.github.io/SpineOpt.jl/latest/tutorial/simple_system/>`_ for more advanced examples and use cases.
 
 For more information about selecting a specific Python or Julia version, see
-:ref:`Setting up Consoles and External Tools`.
+:ref:`configuring tool execution`.
