@@ -253,7 +253,7 @@ class RecentProjectsPopupMenu(CustomPopupMenu):
 
 
 class KernelsPopupMenu(CustomPopupMenu):
-    """Menu embedded into 'Consoles->Start Jupyter Console' QMenu."""
+    """Menu embedded into 'Consoles' QMenu."""
 
     def __init__(self, parent):
         """
@@ -262,8 +262,12 @@ class KernelsPopupMenu(CustomPopupMenu):
         """
         super().__init__(parent=parent)
         self._parent = parent
+        self.setTitle("Jupyter")
+        self.setIcon(QIcon(":symbols/Jupyter-logo.svg"))
+        self.setToolTip("Open a Jupyter console using the selected kernel.")
         self.setToolTipsVisible(True)
         self.kernel_fetcher = None
+        self._loading_txt = "Scanning kernels..."
 
     @Slot()
     def fetch_kernels(self):
@@ -272,6 +276,7 @@ class KernelsPopupMenu(CustomPopupMenu):
             return
         QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
         self.clear()
+        self.addAction(self._loading_txt)
         conda_path = self._parent.qsettings().value("appSettings/condaPath", defaultValue="")
         self.kernel_fetcher = KernelFetcher(conda_path)
         self.kernel_fetcher.kernel_found.connect(self.add_kernel)
@@ -287,6 +292,8 @@ class KernelsPopupMenu(CustomPopupMenu):
     @Slot(str, str, bool, QIcon, dict)
     def add_kernel(self, kernel_name, resource_dir, cond, ico, deats):
         """Adds a kernel entry as an action to this menu."""
+        if len(self.actions()) == 1 and self.actions()[0].text() == self._loading_txt:
+            self.clear()
         self.add_action(
             kernel_name,
             lambda checked=False, kname=kernel_name, icon=ico, conda=cond: self.call_open_console(

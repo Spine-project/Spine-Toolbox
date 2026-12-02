@@ -262,6 +262,7 @@ class ToolboxUI(QMainWindow):
         self.add_project_item_form: PropertiesWidgetBase | None = None
         self.recent_projects_menu = RecentProjectsPopupMenu(self)
         self.kernels_menu = KernelsPopupMenu(self)
+        self.ui.menuConsoles.addMenu(self.kernels_menu)
         self.start_python_menu = PythonPopupMenu(self)
         self.start_julia_menu = JuliaPopupMenu(self)
         # Make and initialize toolbars
@@ -354,7 +355,6 @@ class ToolboxUI(QMainWindow):
         self.ui.actionOpen.triggered.connect(lambda _: self.open_project())
         self.ui.actionOpen_recent.setMenu(self.recent_projects_menu)
         self.ui.actionOpen_recent.hovered.connect(self.show_recent_projects_menu)
-        self.ui.actionStart_jupyter_console.setMenu(self.kernels_menu)
         self.kernels_menu.aboutToShow.connect(self.kernels_menu.fetch_kernels)
         self.kernels_menu.aboutToHide.connect(self.kernels_menu.stop_fetching_kernels)
         self.ui.actionStart_python.setMenu(self.start_python_menu)
@@ -848,31 +848,6 @@ class ToolboxUI(QMainWindow):
     @Slot()
     def _handle_project_settings_update(self) -> None:
         self._update_execute_enabled()
-
-    @Slot()
-    def fetch_kernels(self):
-        """Starts a thread for fetching local kernels."""
-        if self.kernel_fetcher is not None and self.kernel_fetcher.isRunning():
-            return
-        QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
-        self.kernels_menu.clear()
-        conda_path = self.qsettings().value("appSettings/condaPath", defaultValue="")
-        self.kernel_fetcher = KernelFetcher(conda_path)
-        self.kernel_fetcher.kernel_found.connect(self.kernels_menu.add_kernel)
-        self.kernel_fetcher.finished.connect(self.restore_override_cursor)
-        self.ui.actionStart_jupyter_console.setMenu(self.kernels_menu)
-        self.kernel_fetcher.start()
-
-    @Slot()
-    def stop_fetching_kernels(self):
-        """Terminates kernel fetcher thread."""
-        if self.kernel_fetcher is not None:
-            self.kernel_fetcher.stop_fetcher.emit()
-
-    @Slot()
-    def restore_override_cursor(self):
-        """Restores default mouse cursor."""
-        QApplication.restoreOverrideCursor()
 
     @Slot()
     def save_project(self) -> None:

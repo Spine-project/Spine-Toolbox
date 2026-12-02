@@ -120,7 +120,6 @@
     <property name="title">
      <string>&amp;Consoles</string>
     </property>
-    <addaction name="actionStart_jupyter_console"/>
     <addaction name="actionStart_python"/>
     <addaction name="actionStart_julia"/>
    </widget>
@@ -149,7 +148,7 @@
    <property name="minimumSize">
     <size>
      <width>82</width>
-     <height>106</height>
+     <height>108</height>
     </size>
    </property>
    <property name="features">
@@ -867,15 +866,6 @@
     <string>Retrieve project</string>
    </property>
   </action>
-  <action name="actionStart_jupyter_console">
-   <property name="icon">
-    <iconset resource="resources/resources_icons.qrc">
-     <normaloff>:/symbols/Jupyter-logo.svg</normaloff>:/symbols/Jupyter-logo.svg</iconset>
-   </property>
-   <property name="text">
-    <string>Start Jupyter Console</string>
-   </property>
-  </action>
   <action name="actionGitHub">
    <property name="icon">
     <iconset resource="resources/resources_icons.qrc">
@@ -894,10 +884,10 @@
      <normaloff>:/icons/menu_icons/terminal.svg</normaloff>:/icons/menu_icons/terminal.svg</iconset>
    </property>
    <property name="text">
-    <string>Start Python</string>
+    <string>Python</string>
    </property>
    <property name="toolTip">
-    <string>Start Python</string>
+    <string>Open a Python console using the selected interpreter.</string>
    </property>
   </action>
   <action name="actionStart_julia">
@@ -906,7 +896,10 @@
      <normaloff>:/icons/menu_icons/terminal.svg</normaloff>:/icons/menu_icons/terminal.svg</iconset>
    </property>
    <property name="text">
-    <string>Start Julia</string>
+    <string>Julia</string>
+   </property>
+   <property name="toolTip">
+    <string>Open a Julia console using the selected executable and project.</string>
    </property>
   </action>
   <action name="open_spinedb_api_reference_action">
