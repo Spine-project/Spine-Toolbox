@@ -25,7 +25,7 @@ for more information on how to set up Consoles and external Tools.
 General Settings
 ----------------
 
-.. image:: img/settings_general.png
+.. image:: img/settings/settings_general.png
    :align: center
 
 The General tab contains the general application settings.
@@ -92,7 +92,7 @@ Tools Settings
 
 The Tools tab contains settings for external tools.
 
-.. image:: img/settings_tools_default.png
+.. image:: img/settings/settings_tools_default.png
    :align: center
 
 Settings in the **GAMS** group:
@@ -171,7 +171,7 @@ See :ref:`Setting up Consoles and External Tools` for more information and examp
 Db editor Settings
 ------------------
 
-.. image:: img/settings_db_editor.png
+.. image:: img/settings/settings_db_editor.png
    :align: center
 
 This tab contains settings for the Spine Database editor. The same settings can be accessed directly
@@ -224,7 +224,7 @@ Settings in the **Entity graph** group:
 Spec. editor Settings
 ---------------------
 
-.. image:: img/settings_specification_editors.png
+.. image:: img/settings/settings_specification_editors.png
    :align: center
 
 The Spec. editor tab contains common settings for all specification editors.
@@ -241,7 +241,7 @@ The Spec. editor tab contains common settings for all specification editors.
 Engine settings
 ---------------
 
-.. image:: img/settings_engine.png
+.. image:: img/settings/settings_engine.png
    :align: center
 
 The Engine settings tab contains settings for Spine Engine.

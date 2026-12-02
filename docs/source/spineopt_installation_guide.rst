@@ -1,9 +1,11 @@
-.. How to Set up SpineOpt.jl documentation
+.. spineopt installation guide documentation
 
 .. |execute| image:: ../../spinetoolbox/ui/resources/menu_icons/play-circle-solid.svg
              :width: 16
+.. |browse| image:: ../../spinetoolbox/ui/resources/menu_icons/folder-open-solid.svg
+             :width: 16
 
-.. _How to Set up SpineOpt.jl:
+.. _spineopt installation guide:
 
 ******************************
 SpineOpt.jl Installation Guide
@@ -55,7 +57,7 @@ After installation, verify that Spine Toolbox can locate your Julia installation
 
    The page should look similar to the following:
 
-   .. image:: img/settings_tools_default.png
+   .. image:: img/settings/settings_tools_default.png
       :align: center
 
 
@@ -71,30 +73,30 @@ time of writing, this includes Julia 1.10 (LTS) through Julia 1.13.4 (latest sta
 After installing Julia, you can install **SpineOpt.jl** from Spine Toolbox. Open **File -> Settings** and select the
 **Tools** page. Then click **Add/Update SpineOpt** to open the **SpineOpt Installer** wizard.
 
-.. image:: img/spineopt_wizard_page1.png
+.. image:: img/spineopt_install_guide/spineopt_wizard_page1.png
    :align: center
    :width: 55%
 
 Click **Next**.
 
-.. image:: img/spineopt_wizard_page2.png
+.. image:: img/spineopt_install_guide/spineopt_wizard_page2.png
    :align: center
    :width: 55%
 
 On this page, select the Julia executable and the Julia environment (project) where **SpineOpt.jl** should be
 installed.
 
-.. image:: img/spineopt_wizard_page2_filled.png
+.. image:: img/spineopt_install_guide/spineopt_wizard_page2_filled.png
    :align: center
    :width: 55%
 
 For example, you can select the Julia executable found in your system PATH and use the **Default Julia environment**
-as the target project. Alternatively, you can click the **Browse** button next to the Julia project field and select
+as the target project. Alternatively, you can click the |browse| button next to the Julia project field and select
 an empty directory to create a new project dedicated to **SpineOpt.jl**.
 
 When you are happy with your selections, click **Next**.
 
-.. image:: img/spineopt_wizard_page3.png
+.. image:: img/spineopt_install_guide/spineopt_wizard_page3.png
    :align: center
    :width: 55%
 
@@ -102,7 +104,7 @@ The wizard checks whether **SpineOpt.jl** is already installed in the selected J
 installed, the page will look similar to the one shown below. If **SpineOpt.jl** is already installed, an
 **Update SpineOpt** button will be displayed instead of **Install SpineOpt**.
 
-.. image:: img/spineopt_wizard_page4_start.png
+.. image:: img/spineopt_install_guide/spineopt_wizard_page4_start.png
    :align: center
    :width: 55%
 
@@ -110,13 +112,13 @@ Please be patient. Installing **SpineOpt.jl** may take 5-15 minutes, depending o
 network connection. Once the **Next** button becomes enabled, the installation has completed. Verify that the
 final line of the installation log reads *SpineOpt successfully installed.*
 
-.. image:: img/spineopt_wizard_page4_finished.png
+.. image:: img/spineopt_install_guide/spineopt_wizard_page4_finished.png
    :align: center
    :width: 55%
 
 Click **Next**.
 
-.. image:: img/spineopt_wizard_page5.png
+.. image:: img/spineopt_install_guide/spineopt_wizard_page5.png
    :align: center
    :width: 55%
 
@@ -140,7 +142,7 @@ Run the following commands in the console:
 
 You should see output similar to the following:
 
-.. image:: img/spineopt_verify_installation.png
+.. image:: img/spineopt_install_guide/spineopt_verify_installation.png
    :align: center
    :width: 55%
 

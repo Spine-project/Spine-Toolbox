@@ -25,7 +25,7 @@ Welcome to the Spine Toolbox's getting started guide.
 In this guide you will learn two ways of running a `"Hello, World!" program
 <https://en.wikipedia.org/wiki/%22Hello,_World!%22_program>`_ on Spine Toolbox.
 If you need help on how to run **SpineOpt.jl** using Spine Toolbox, see chapter
-:ref:`How to Set up SpineOpt.jl`. For small example projects utilizing **SpineOpt.jl**, see `SpineOpt tutorials
+:ref:`spineopt installation guide`. For small example projects utilizing **SpineOpt.jl**, see `SpineOpt tutorials
 <https://spine-tools.github.io/SpineOpt.jl/latest/tutorial/simple_system/>`_.
 
 This chapter introduces the following topics:
@@ -112,7 +112,7 @@ Now, whenever ``hello_world.py`` is executed, the sentence 'Hello, World!' will 
 
 The **Tool specification editor** should be looking similar to this now:
 
-.. image:: img/getting_started_tool_spec_editor.png
+.. image:: img/getting_started/getting_started_tool_spec_editor.png
   :align: center
 
 Note that the program file (``hello_world.py``) and the Tool specification (hello world) now have unsaved changes.
@@ -127,7 +127,7 @@ This is indicated by the star (*) character next to hello_world.py* and the Tool
 The new 'hello_world' Tool specification has now been added to the **Specifications** Toolbar
 and your main window should look similar to this:
 
-.. image:: img/getting_started_first_tool_spec_created.png
+.. image:: img/getting_started/getting_started_first_tool_spec_created.png
   :align: center
 
 Tool specifications are saved by default in JSON format into a dedicated directory under the project directory. If you
@@ -159,7 +159,7 @@ The **Add Tool** dialog will popup. Change name of the Tool to 'say hello world'
 dropdown list just below, and click **Ok**. Now you should see the newly added Tool item as an icon in the
 **Design View**. It should look similar to this:
 
-.. image:: img/getting_started_first_tool_created.png
+.. image:: img/getting_started/getting_started_first_tool_created.png
    :align: center
    
 |
@@ -191,7 +191,7 @@ in the 'hello_world' Tool specification. The program is executed in a separate p
 Once the execution has finished, you can view details about both the Tool execution and the overall project execution
 in the **Event Log**. The **Console** contains the output produced by the executed program.
 
-.. image:: img/getting_started_after_first_execution.png
+.. image:: img/getting_started/getting_started_after_first_execution.png
    :align: center
 
 |
@@ -229,7 +229,7 @@ in the current directory, and print its content to the standard output.
 
 The editor should now look like this:
 
-.. image:: img/getting_started_added_input_file.png
+.. image:: img/getting_started/getting_started_added_input_file.png
   :align: center
 
 |
@@ -243,7 +243,7 @@ this mark, you will see a tooltip telling you in detail what is wrong. If you wa
 Tool anyway by pressing |execute| **Project** Toolbar.
 *The execution will fail* because the file ``input.txt`` is not made available for the Tool:
 
-.. image:: img/getting_started_say_hello_world_failed.png
+.. image:: img/getting_started/getting_started_say_hello_world_failed.png
   :align: center
   
 |
@@ -267,7 +267,7 @@ Adding Data Files to a Data Connection
 Select the 'pass input txt' Data Connection item to view its properties in the **Properties** dock widget. It should look
 similar to this:
 
-.. image:: img/getting_started_dc_properties.png
+.. image:: img/getting_started/getting_started_dc_properties.png
    :align: center
    
 |
@@ -277,7 +277,7 @@ When prompted to enter a name for the new file, type 'input.txt' and click **Ok*
 
 There's now a new file in the *Data* list:
 
-.. image:: img/getting_started_dc_with_an_input_file.png
+.. image:: img/getting_started/getting_started_dc_with_an_input_file.png
    :align: center
    
 |
@@ -296,14 +296,14 @@ you now need to create a connection from 'pass input txt' to 'say hello world'. 
 *connector* slots at the edges of 'pass input txt' in the **Design view**, and then on a similar slot in
 'say hello world'. This will create an arrow pointing from one to another, as seen below:
 
-.. image:: img/getting_started_dc_to_tool_connected.png
+.. image:: img/getting_started/getting_started_dc_to_tool_connected.png
    :align: center
    
 |
 
 Press |execute| **Project** once again. The project will be executed successfully this time:
 
-.. image:: img/getting_started_final_execution_successful.png
+.. image:: img/getting_started/getting_started_final_execution_successful.png
    :align: center
    
 |
@@ -313,7 +313,7 @@ Save the project by pressing **Ctrl+S**.
 That's all for now. I hope you've enjoyed following this guide as much as I enjoyed writing it. See you next time.
 
 Where to next: If you need help on how to set up and run **SpineOpt.jl** using Spine Toolbox, see chapter
-:ref:`How to Set up SpineOpt.jl`. After setting up SpineOpt, you can follow the
+:ref:`spineopt installation guide`. After setting up SpineOpt, you can follow the
 `Simple system <https://spine-tools.github.io/SpineOpt.jl/latest/tutorial/simple_system/>`_
 tutorial over on **SpineOpt.jl**'s documentation that will help you get started on using SpineOpt in Spine Toolbox.
 
