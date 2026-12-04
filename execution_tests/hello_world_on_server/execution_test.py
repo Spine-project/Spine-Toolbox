@@ -71,9 +71,13 @@ class RunHelloWorldOnServer(unittest.TestCase):
         except subprocess.TimeoutExpired as e:
             self.fail(f"hello_world_on_server timeout after {e.timeout}s\n"
                       f"stdout:\n{e.stdout}\nstderr:\n{e.stderr}")
+        if completed.returncode != 0:
+            print("SUBPROCESS STDOUT:", flush=True)
+            print(completed.stdout, flush=True)
+            print("SUBPROCESS STDERR:", flush=True)
+            print(completed.stderr, flush=True)
         self.assertEqual(
-            completed.returncode, 0,
-            msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
+            completed.returncode,0, msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
         )
 
     def test_execution(self):
