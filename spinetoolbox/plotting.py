@@ -552,7 +552,7 @@ def plot_overlayed(
     return column(fig, select, sizing_mode="stretch_both")
 
 
-def plot_barchart(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, **selections) -> Row | Plot:
+def plot_barchart(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, **selections) -> Row | Column:
     # NOTE: {x,y}_label is also used to refer to the data in the
     # source (df, grouped df, cds)
     y_label = sdf.columns[-1]
@@ -600,7 +600,7 @@ def plot_barchart(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, **selecti
     fig.vbar(x=str(x_label), top=str(y_label), source=source)
     fig.y_range.start = -10
     add_download_buttons(fig)
-    return fig
+    return column(fig)
 
 
 def plot_parameter_table_selection(model, model_indexes, value_section_label, plot_widget=None):
