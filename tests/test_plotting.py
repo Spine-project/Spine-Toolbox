@@ -48,7 +48,7 @@ from tests.mock_helpers import TestCaseWithQApplication
     "data,seq",
     [
         (["P1", "P01", "P314", "P001"], [1, 1, 314, 1]),
-        (["T1", "Z01", "h314", "y001"], [1, 1, 314, 1]),
+        (["T1", "T01", "t314", "t001"], [1, 1, 314, 1]),
     ],
 )
 @pytest.mark.parametrize("col_t", [object, pd.StringDtype(na_value=pd.NA)])
