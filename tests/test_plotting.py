@@ -13,21 +13,25 @@
 """Unit tests for the plotting module."""
 
 from contextlib import contextmanager
+from itertools import chain
 from unittest.mock import patch
-from matplotlib.gridspec import GridSpec
+from pathlib import Path
 import numpy
 from PySide6.QtCore import QItemSelectionModel, QModelIndex, QObject
 from PySide6.QtWidgets import QApplication
 import pandas as pd
 import pytest
 from spinedb_api import (
+    Array,
     DateTime,
     Map,
+    TimePattern,
     TimeSeriesFixedResolution,
     TimeSeriesVariableResolution,
     to_database,
 )
 from spinetoolbox.plotting import (
+    _flatten,
     PlottingError,
     get_ranges,
     get_resource,
@@ -170,14 +174,76 @@ def test_variants():
     pd.testing.assert_frame_equal(seq_cols, pd.DataFrame({"b": [1, 2]}))
 
 
-def test_variants_multiple_sequence_columns():
-    sdf = pd.DataFrame(
-        {
-            "b": [1, 2],
-            "c": [3, 4],
-            "value": [2.71, 3.14],
-        }
+@pytest.fixture
+def values():
+    ts = TimeSeriesVariableResolution(
+        ["2020-01-01", "2020-01-02"], [1.0, 2.0], ignore_year=False, repeat=False, index_name="t"
     )
+    m1 = Map(["x", "y"], [1.0, 2.0], index_name="index_2")
+    m2 = Map(["z"], [3.0], index_name="index_2")
+    return {
+        "array": Array([1.0, 2.0, 3.0], index_name="value"),
+        "time_pattern": TimePattern(["D1", "D2"], [1.0, 2.0], index_name="t"),
+        "time_series": ts,
+        "nested_map": Map(["a", "b"], [m1, m2], index_name="index_1"),
+        "flat_map": Map(["a", "b"], [1.0, 2.0], index_name="index_1"),
+        "map_of_ts": Map(["a"], [ts], index_name="index_1"),
+        "map_of_array": Map(["a"], [Array([1.0, 2.0], index_name="i")], index_name="index_1"),
+    }
+
+
+@pytest.mark.parametrize(
+    "key, expected_columns",
+    [
+        ("array", ["value"]),
+        ("time_pattern", ["t", "value"]),
+        ("time_series", ["t", "value"]),
+        ("nested_map", ["index_1", "index_2", "value"]),
+        ("flat_map", ["index_1", "value"]),
+        ("map_of_ts", ["index_1", "t", "value"]),
+    ],
+)
+def test_columns(values, key, expected_columns):
+    columns, _ = _flatten(values[key], top=True, drop_array_index=True)
+    assert columns == expected_columns
+
+
+@pytest.mark.parametrize(
+    "key, expected_shape",
+    [
+        ("array", (3, 1)),
+        ("time_pattern", (2, 2)),
+        ("time_series", (2, 2)),
+        ("nested_map", (3, 3)),
+        ("flat_map", (2, 2)),
+        ("map_of_ts", (2, 3)),
+    ],
+)
+def test_shape(values, key, expected_shape):
+    _, rows = _flatten(values[key], top=True, drop_array_index=True)
+    assert numpy.shape(rows) == expected_shape
+
+
+def test_nested_map_rows(values):
+    _, rows = _flatten(values["nested_map"], top=True, drop_array_index=True)
+    assert rows == [["a", "x", 1.0], ["a", "y", 2.0], ["b", "z", 3.0]]
+
+
+def test_nested_array_keeps_index(values):
+    """A nested array keeps its index so multi-element rows don't collapse."""
+    cols, rows = _flatten(values["map_of_array"], top=True, drop_array_index=True)
+    assert cols == ["index_1", "i", "value"]
+    assert numpy.shape(rows) == (2, 3)
+
+
+def test_drop_array_index_false():
+    array = Array([1.0, 2.0, 3.0])  # default index name "i"
+    cols, _ = _flatten(array, top=True, drop_array_index=False)
+    assert cols == ["i", "value"]
+
+
+def test_variants_multiple_sequence_columns():
+    sdf = pd.DataFrame({"b": [1, 2], "c": [3, 4], "value": [2.71, 3.14]})
     with pytest.raises(PlottingError, match="multiple sequence columns"):
         get_variants(sdf)
 
@@ -189,23 +255,12 @@ def test_pad_num():
 
 
 def test_get_ranges():
-    sdf = pd.DataFrame(
-        {
-            "x": [0, 1, 2, 3],
-            "value": [0.1, 0.5, 0.9, 1.5],
-        }
-    )
+    sdf = pd.DataFrame({"x": [0, 1, 2, 3], "value": [0.1, 0.5, 0.9, 1.5]})
     assert get_ranges(sdf, []) == ((0, 3), (0, 2))
 
 
 def test_get_ranges_categorical():
-    sdf = pd.DataFrame(
-        {
-            "cat": [0, 0, 1, 1],
-            "x": [0, 1, 2, 3],
-            "value": [0.1, 0.5, 0.9, 1.5],
-        }
-    )
+    sdf = pd.DataFrame({"cat": [0, 0, 1, 1], "x": [0, 1, 2, 3], "value": [0.1, 0.5, 0.9, 1.5]})
     assert get_ranges(sdf, ["cat"]) == ((0, 3), (0, 2))
 
 
