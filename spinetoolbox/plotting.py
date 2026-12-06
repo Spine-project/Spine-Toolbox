@@ -295,14 +295,14 @@ class Palette:
     """A palette that cycles through colours."""
 
     def __init__(self, nplots: int):
+        self._palette: tuple[str, ...]
         if nplots < 3:
-            palette: tuple[str, ...] = TolRainbow[3]
+            self._palette = TolRainbow[3]
         elif nplots <= 23:
-            palette: tuple[str, ...] = TolRainbow[nplots]
+            self._palette = TolRainbow[nplots]
         else:
-            palette: tuple[str, ...] = TolRainbow[23]
-        self._palette = palette
-        self._len = len(palette)
+            self._palette = TolRainbow[23]
+        self._len = len(self._palette)
 
     def __getitem__(self, num: int) -> str:
         return self._palette[num % self._len]
