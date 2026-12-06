@@ -350,86 +350,52 @@ class TestPlotPivotTableSelection:
         data_rows_end = model.sourceModel().rowCount()
         return [model.index(row, column) for row in range(first_data_row, data_rows_end)]
 
-    def test_floats(self, db_map, db_mngr, db_editor):
+    def test_common(self, db_map, db_mngr, db_editor, monkeypatch):
         self._fill_pivot({"floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = self._select_column(1, model)
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | floats"
-            assert plot_widget.canvas.axes.get_xlabel() == "alternative_name"
-            assert plot_widget.canvas.axes.get_ylabel() == "floats"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o2", "o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 3
-            assert list(lines[0].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[0].get_ydata(orig=True)) == [1.1]
-            assert list(lines[1].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[1].get_ydata(orig=True)) == [1.2]
-            assert list(lines[2].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[2].get_ydata(orig=True)) == [1.3]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
 
-    def test_ints(self, db_map, db_mngr, db_editor):
-        self._fill_pivot({"ints": [-3, -1, 2]}, db_map, db_mngr, db_editor)
+        df_cols = ["database", "parameter_name", "object_name", "alternative_name", "value"]
+        numpy.testing.assert_array_equal(df.columns, df_cols)
+
+        single_val_cols = ["database", "alternative_name"]
+        db_alt = df[single_val_cols].drop_duplicates().to_numpy()
+        assert len(db_alt) == 1
+        expected = ["TestPlotPivotTableSelection_db", "Base"]
+        numpy.testing.assert_array_equal(db_alt[0], expected)
+        numpy.testing.assert_array_equal(df["object_name"], ["o1", "o2", "o3"])
+
+    @pytest.mark.parametrize(
+        "typename, data",
+        [
+            ("floats", [1.1, 1.2, 1.3]),
+            ("ints", [-3, -1, 2]),
+            (
+                "series",
+                [
+                    TimeSeriesVariableResolution(["2019-07-10T13:00", "2019-07-10T13:20"], [2.3, 5.0], False, False),
+                    TimeSeriesFixedResolution("2019-07-10T13:00", "20m", [3.3, 4.0], False, False),
+                    TimeSeriesVariableResolution(["2019-07-10T13:00", "2019-07-10T13:20"], [4.3, 3.0], False, False),
+                ],
+            ),
+        ],
+    )
+    def test_arrays(self, typename: str, data: list, db_map, db_mngr, db_editor, monkeypatch):
+        self._fill_pivot({typename: data}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = self._select_column(1, model)
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | ints"
-            assert plot_widget.canvas.axes.get_xlabel() == "alternative_name"
-            assert plot_widget.canvas.axes.get_ylabel() == "ints"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o2", "o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 3
-            assert list(lines[0].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[0].get_ydata(orig=True)) == [-3.0]
-            assert list(lines[1].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[1].get_ydata(orig=True)) == [-1.0]
-            assert list(lines[2].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[2].get_ydata(orig=True)) == [2.0]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
 
-    def test_time_series(self, db_map, db_mngr, db_editor):
-        ts1 = TimeSeriesVariableResolution(["2019-07-10T13:00", "2019-07-10T13:20"], [2.3, 5.0], False, False)
-        ts2 = TimeSeriesFixedResolution("2019-07-10T13:00", "20m", [3.3, 4.0], False, False)
-        ts3 = TimeSeriesVariableResolution(["2019-07-10T13:00", "2019-07-10T13:20"], [4.3, 3.0], False, False)
-        self._fill_pivot({"series": [ts1, ts2, ts3]}, db_map, db_mngr, db_editor)
-        model = db_editor.pivot_table_proxy
-        selection = self._select_column(1, model)
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | series | Base"
-            assert plot_widget.canvas.axes.get_xlabel() == "t"
-            assert plot_widget.canvas.axes.get_ylabel() == "series"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o2", "o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 3
-            assert list(lines[0].get_xdata(orig=True)) == [
-                numpy.datetime64("2019-07-10T13:00:00"),
-                numpy.datetime64("2019-07-10T13:20:00"),
-            ]
-            assert list(lines[0].get_ydata(orig=True)) == [2.3, 5.0]
-            assert list(lines[1].get_ydata(orig=True)) == [3.3, 4.0]
-            assert list(lines[1].get_xdata(orig=True)) == [
-                numpy.datetime64("2019-07-10T13:00:00"),
-                numpy.datetime64("2019-07-10T13:20:00"),
-            ]
-            assert list(lines[2].get_ydata(orig=True)) == [4.3, 3.0]
-            assert list(lines[2].get_xdata(orig=True)) == [
-                numpy.datetime64("2019-07-10T13:00:00"),
-                numpy.datetime64("2019-07-10T13:20:00"),
-            ]
-        finally:
-            plot_widget.deleteLater()
+        param_name = df["parameter_name"].unique()
+        assert len(param_name) == 1
+        assert param_name == typename
+
+        if typename == "series":
+            numpy.testing.assert_array_equal(df["t"], list(chain.from_iterable(i.indexes for i in data)))
+            numpy.testing.assert_array_almost_equal(df["value"], list(chain.from_iterable(i.values for i in data)))
+        else:
+            numpy.testing.assert_array_almost_equal(df["value"], data)
 
     def test_row_filtering(self, db_map, db_mngr, db_editor):
         self._fill_pivot({"floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
