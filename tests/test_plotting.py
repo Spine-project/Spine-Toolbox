@@ -270,6 +270,17 @@ def test_get_resource():
     assert content == expected
 
 
+def plot_data_passthrough(dfs: list[pd.DataFrame], _ignored_widget) -> pd.DataFrame:
+    return pd.concat(dfs, axis=0)
+
+
+def patched_pivot_table_selection(model, selection, monkeypatch):
+    from spinetoolbox import plotting
+
+    monkeypatch.setattr(plotting, "plot_data", plot_data_passthrough)
+    return plot_pivot_table_selection(model, selection)
+
+
 # TODO: still relevant, but needs refactoring. `plot_pivot_table_selection`
 # still exists, but it now returns a Bokeh-based PlotWidget (`plot_data`
 # writes `file_html(...)` and sets `plot_widget.dataframe`). These tests
