@@ -62,8 +62,8 @@ class RunHelloWorldOnServer(unittest.TestCase):
         print("tearDown: complete", flush=True)
 
     def _run_execution(self, cfg_file):
+        print("starting subprocess", flush=True)
         try:
-
             completed = subprocess.run(
                 (
                     sys.executable,
@@ -78,6 +78,7 @@ class RunHelloWorldOnServer(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
+            print(f"subprocess finished rc={completed.returncode}")
         except subprocess.TimeoutExpired as e:
             self.fail(f"hello_world_on_server timeout after {e.timeout}s\n"
                       f"stdout:\n{e.stdout}\nstderr:\n{e.stderr}")
@@ -91,12 +92,18 @@ class RunHelloWorldOnServer(unittest.TestCase):
         )
 
     def test_execution(self):
+        print(f"[test_execution] before _run_execution", flush=True)
         self._run_execution("server.cfg")
+        print(f"[test_execution] before check_output_file_contents", flush=True)
         self.check_output_file_contents()
+        print(f"[test_execution] test body complete", flush=True)
 
     def test_execution_with_stonehouse_security(self):
+        print(f"[test_execution_with_stonehouse_security] before _run_execution", flush=True)
         self._run_execution("server_secure.cfg")
+        print(f"[test_execution_with_stonehouse_security] before check_output_file_contents", flush=True)
         self.check_output_file_contents()
+        print(f"[test_execution_with_stonehouse_security] test body complete", flush=True)
 
     def check_output_file_contents(self):
         """Finds the directory where the output file has been downloaded from the server and checks the contents."""
