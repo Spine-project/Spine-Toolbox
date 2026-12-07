@@ -24,17 +24,28 @@ class RunHelloWorldOnServer(unittest.TestCase):
     _server_secfolder_path = _root_path / "server_secfolder"
 
     def setUp(self):
+        print(f"setUp start: {self.id()}", flush=True)
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
+            print("[security] before EngineServer", flush=True)
             self.service = EngineServer("tcp", 50002, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path))
+            print("[security] after EngineServer", flush=True)
         else:
+            print("before EngineServer", flush=True)
             self.service = EngineServer("tcp", 50002, ServerSecurityModel.NONE, "")
+            print("after EngineServer", flush=True)
+        print("creating zmq context", flush=True)
         self.context = zmq.Context()
+        print("creating dealer socket", flush=True)
         self.socket = self.context.socket(zmq.DEALER)
         self.socket.identity = "Worker1".encode("ascii")
+        print("connecting dealer socket", flush=True)
         self.socket.connect("tcp://localhost:50002")
+        print("creating pull socket", flush=True)
         self.pull_socket = self.context.socket(zmq.PULL)
+        print("creating poller socket", flush=True)
         self.poller = zmq.Poller()
+        print("registering poller to sockers", flush=True)
         self.poller.register(self.socket, zmq.POLLIN)
         self.poller.register(self.pull_socket, zmq.POLLIN)
 
