@@ -28,11 +28,21 @@ class RunHelloWorldOnServer(unittest.TestCase):
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
             print("[security] before EngineServer", flush=True)
-            self.service = EngineServer("tcp", 50002, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path))
+            try:
+                self.service = EngineServer("tcp", 50002, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path))
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                raise
             print("[security] after EngineServer", flush=True)
         else:
             print("before EngineServer", flush=True)
-            self.service = EngineServer("tcp", 50002, ServerSecurityModel.NONE, "")
+            try:
+                self.service = EngineServer("tcp", 50002, ServerSecurityModel.NONE, "")
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                raise
             print("after EngineServer", flush=True)
         print("creating zmq context", flush=True)
         self.context = zmq.Context()
