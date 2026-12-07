@@ -5,6 +5,7 @@ import subprocess
 import sys
 import unittest
 import zmq
+import socket
 from spine_engine.server.engine_server import EngineServer, ServerSecurityModel
 from spine_items.tool.utils import find_last_output_files
 from spinetoolbox.config import PROJECT_ZIP_FILENAME
@@ -25,6 +26,16 @@ class RunHelloWorldOnServer(unittest.TestCase):
 
     def setUp(self):
         print(f"setUp start: {self.id()}", flush=True)
+        # Test if port 50002 is already bound by something else before we make an EngineServer() here
+        s = socket.socket()
+        try:
+            s.bind(("127.0.0.1", 50002))
+            print("Port 50002 is free", flush=True)
+        except OSError as e:
+            print(f"Port 50002 already in use: {e}", flush=True)
+        finally:
+            s.close()
+
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
             print("[security] before EngineServer", flush=True)
