@@ -8,6 +8,10 @@ import zmq
 from spine_engine.server.engine_server import EngineServer, ServerSecurityModel
 from spine_items.tool.utils import find_last_output_files
 from spinetoolbox.config import PROJECT_ZIP_FILENAME
+import faulthandler
+
+faulthandler.enable()
+faulthandler.dump_traceback_later(120, repeat=True)
 
 
 class RunHelloWorldOnServer(unittest.TestCase):
@@ -35,21 +39,27 @@ class RunHelloWorldOnServer(unittest.TestCase):
         self.poller.register(self.pull_socket, zmq.POLLIN)
 
     def tearDown(self):
+        print("tearDown: service.close()", flush=True)
         self.service.close()
+        print("tearDown: close dealer", flush=True)
         if not self.socket.closed:
             self.socket.setsockopt(zmq.LINGER, 0)
             self.socket.close()
+        print("tearDown: close pull", flush=True)
         if not self.pull_socket.closed:
             self.pull_socket.setsockopt(zmq.LINGER, 0)
             self.pull_socket.close()
+        print("tearDown: context.term()", flush=True)
         if not self.context.closed:
             self.context.term()
+        print("tearDown: cleanup files", flush=True)
         if self._zip_fpath.exists():
             os.remove(self._zip_fpath)
         if self._output_fpath.exists():
             os.remove(self._output_fpath)
         if self._tool_output_path.exists():
             shutil.rmtree(self._tool_output_path)
+        print("tearDown: complete", flush=True)
 
     def _run_execution(self, cfg_file):
         try:
