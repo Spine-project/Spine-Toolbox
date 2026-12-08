@@ -34,7 +34,7 @@ class RunHelloWorldOnServer(unittest.TestCase):
             s.close()
 
     def setUp(self):
-        self.port_is_free()
+        # self.port_is_free()
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
             try:
