@@ -24,20 +24,20 @@ class RunHelloWorldOnServer(unittest.TestCase):
     _zip_fpath = _root_path.parent / _zip_fname
     _server_secfolder_path = _root_path / "server_secfolder"
 
-    def make_cfg_file(self):
-        """TODO: Make another one for the security enabled test."""
-        cfg_text = f"""127.0.0.1
-        {self.port}
-        off
-        ./some/path/that/does/not/matter
-        """
-        self.temp_cfg = self._root_path / "server_temp.cfg"
-        with open(self.temp_cfg, "w") as f:
-            f.write(cfg_text)
-
-    def make_security_cfg_file(self):
-        # Same as above but with different file name
-        pass
+    # def make_cfg_file(self):
+    #     """TODO: Make another one for the security enabled test."""
+    #     cfg_text = f"""127.0.0.1
+    #     {self.port}
+    #     off
+    #     ./some/path/that/does/not/matter
+    #     """
+    #     self.temp_cfg = self._root_path / "server_temp.cfg"
+    #     with open(self.temp_cfg, "w") as f:
+    #         f.write(cfg_text)
+    #
+    # def make_security_cfg_file(self):
+    #     # Same as above but with different file name
+    #     pass
 
     def setUp(self):
         """These tests fail intermittently on Windows at line
@@ -54,12 +54,11 @@ class RunHelloWorldOnServer(unittest.TestCase):
         # self.service = EngineServer("tcp",self.port, ServerSecurityModel.NONE,"")
 
         # TODO: Then also make a cfg file for the EngineClient that contains this port
-        self.make_cfg_file()
+        # self.make_cfg_file()
         # TODO: Make another one for the security case
-        self.make_security_cfg_file()
+        # self.make_security_cfg_file()
         # TODO: Update the cfg files that EngineClient reads
 
-        print(f"setUp start: {self.id()}", flush=True)
         # Test if port 50002 is already bound by something else before we make an EngineServer() here
         s = socket.socket()
         try:
@@ -126,11 +125,6 @@ class RunHelloWorldOnServer(unittest.TestCase):
         if self._tool_output_path.exists():
             shutil.rmtree(self._tool_output_path)
         print("tearDown: complete", flush=True)
-
-    def get_free_port(self):
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            s.bind(("127.0.0.1", 0))
-            return s.getsockname()[1]
 
     def _run_execution(self, cfg_file):
         print("starting subprocess", flush=True)
