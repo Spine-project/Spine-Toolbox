@@ -25,7 +25,7 @@ class RunHelloWorldOnServer(unittest.TestCase):
         """Checks that the port required by the test is available."""
         s = socket.socket()
         try:
-            s.bind(("127.0.0.1", self._port))
+            s.bind(("0.0.0.0", self._port))
         except OSError as e:
             # If this happens frequently, we should change the port number or assign the port number dynamically.
             # If done dynamically, the client .cfg files must be written by the test
@@ -34,7 +34,7 @@ class RunHelloWorldOnServer(unittest.TestCase):
             s.close()
 
     def setUp(self):
-        # self.port_is_free()
+        self.port_is_free()
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
             try:
