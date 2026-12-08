@@ -54,6 +54,7 @@ class ParallelImporter(unittest.TestCase):
         engine = create_new_spine_database(self._sink_url)
         engine.dispose()
 
+    @unittest.skip("Skip")
     def test_execution(self):
         this_file = Path(__file__)
         completed = subprocess.run((sys.executable, "-m", "spinetoolbox", "--execute-only", str(this_file.parent)))

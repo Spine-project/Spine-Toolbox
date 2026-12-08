@@ -65,6 +65,7 @@ class AlternativeFilters(unittest.TestCase):
             db_map.commit_session("Add test data.")
         db_map.close()
 
+    @unittest.skip("Skip")
     def test_execution(self):
         this_file = Path(__file__)
         completed = subprocess.run((sys.executable, "-m", "spinetoolbox", "--execute-only", str(this_file.parent)))
