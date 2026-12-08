@@ -28,7 +28,6 @@ class LoopConditionWithCmdLineArgs(unittest.TestCase):
             engine = create_new_spine_database(url)
             engine.dispose()
 
-    @unittest.skip("Skip")
     def test_execution(self):
         completed = subprocess.run((sys.executable, "-m", "spinetoolbox", "--execute-only", str(self._root_path)))
         self.assertEqual(completed.returncode, 0)

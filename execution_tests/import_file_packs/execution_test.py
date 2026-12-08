@@ -23,7 +23,6 @@ class ModifyConnectionFilterByScript(unittest.TestCase):
         engine = create_new_spine_database(self._url)
         engine.dispose()
 
-    @unittest.skip("Skip")
     def test_execution(self):
         completed = subprocess.run(
             (

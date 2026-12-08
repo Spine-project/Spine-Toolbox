@@ -106,7 +106,6 @@ class ExportEntitiesWithEntityAlternatives(unittest.TestCase):
         self.assertIsNone(result[1])
         self.assertIsNotNone(result[0])
 
-    @unittest.skip("Skip")
     def test_execution(self):
         this_file = Path(__file__)
         completed = subprocess.run((sys.executable, "-m", "spinetoolbox", "--execute-only", str(this_file.parent)))

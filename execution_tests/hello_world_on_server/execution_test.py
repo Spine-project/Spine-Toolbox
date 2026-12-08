@@ -9,10 +9,6 @@ import socket
 from spine_engine.server.engine_server import EngineServer, ServerSecurityModel
 from spine_items.tool.utils import find_last_output_files
 from spinetoolbox.config import PROJECT_ZIP_FILENAME
-import faulthandler
-
-faulthandler.enable()
-faulthandler.dump_traceback_later(120, repeat=True)
 
 
 class RunHelloWorldOnServer(unittest.TestCase):
@@ -23,111 +19,60 @@ class RunHelloWorldOnServer(unittest.TestCase):
     _zip_fname = PROJECT_ZIP_FILENAME + ".zip"
     _zip_fpath = _root_path.parent / _zip_fname
     _server_secfolder_path = _root_path / "server_secfolder"
+    _port = 58002
 
-    # def make_cfg_file(self):
-    #     """TODO: Make another one for the security enabled test."""
-    #     cfg_text = f"""127.0.0.1
-    #     {self.port}
-    #     off
-    #     ./some/path/that/does/not/matter
-    #     """
-    #     self.temp_cfg = self._root_path / "server_temp.cfg"
-    #     with open(self.temp_cfg, "w") as f:
-    #         f.write(cfg_text)
-    #
-    # def make_security_cfg_file(self):
-    #     # Same as above but with different file name
-    #     pass
-
-    def setUp(self):
-        """These tests fail intermittently on Windows at line
-
-        frontend.bind(self.protocol + "://*:" + str(self.port))
-
-        with error
-
-        zmq.error.ZMQError: Address in use (addr='tcp://*:50002')
-
-        """
-        # TODO: To fix this. Get a free port and bind to it
-        # self.port = self.get_free_port()
-        # self.service = EngineServer("tcp",self.port, ServerSecurityModel.NONE,"")
-
-        # TODO: Then also make a cfg file for the EngineClient that contains this port
-        # self.make_cfg_file()
-        # TODO: Make another one for the security case
-        # self.make_security_cfg_file()
-        # TODO: Update the cfg files that EngineClient reads
-
-        # Test if port 50002 is already bound by something else before we make an EngineServer() here
+    def port_is_free(self):
+        """Checks that the port required by the test is available."""
         s = socket.socket()
         try:
-            s.bind(("127.0.0.1", 50002))
-            print("Port 50002 is free", flush=True)
+            s.bind(("127.0.0.1", self._port))
         except OSError as e:
-            print(f"Port 50002 already in use: {e}", flush=True)
+            # If this happens frequently, we should change the port number or assign the port number dynamically.
+            # If done dynamically, the client .cfg files must be written by the test
+            self.fail(f"Cannot run test. Port {self._port} is unavailable before EngineServer startup: {e}")
         finally:
             s.close()
 
+    def setUp(self):
+        self.port_is_free()
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
-            print("[security] before EngineServer", flush=True)
             try:
-                self.service = EngineServer("tcp", 50002, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path))
-            except Exception:
-                import traceback
-                traceback.print_exc()
-                raise
-            print("[security] after EngineServer", flush=True)
+                self.service = EngineServer("tcp", self._port, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path))
+            except Exception as e:
+                self.fail(f"EngineServer startup failed: {type(e).__name__}: {e}")
         else:
-            print("before EngineServer", flush=True)
             try:
-                self.service = EngineServer("tcp", 50002, ServerSecurityModel.NONE, "")
-            except Exception:
-                import traceback
-                traceback.print_exc()
-                raise
-            print("after EngineServer", flush=True)
-        print("creating zmq context", flush=True)
+                self.service = EngineServer("tcp", self._port, ServerSecurityModel.NONE, "")
+            except Exception as e:
+                self.fail(f"EngineServer startup failed: {type(e).__name__}: {e}")
         self.context = zmq.Context()
-        print("creating dealer socket", flush=True)
         self.socket = self.context.socket(zmq.DEALER)
         self.socket.identity = "Worker1".encode("ascii")
-        print("connecting dealer socket", flush=True)
-        self.socket.connect("tcp://localhost:50002")
-        print("creating pull socket", flush=True)
+        self.socket.connect(f"tcp://localhost:{self._port}")
         self.pull_socket = self.context.socket(zmq.PULL)
-        print("creating poller socket", flush=True)
         self.poller = zmq.Poller()
-        print("registering poller to sockers", flush=True)
         self.poller.register(self.socket, zmq.POLLIN)
         self.poller.register(self.pull_socket, zmq.POLLIN)
 
     def tearDown(self):
-        print("tearDown: service.close()", flush=True)
         self.service.close()
-        print("tearDown: close dealer", flush=True)
         if not self.socket.closed:
             self.socket.setsockopt(zmq.LINGER, 0)
             self.socket.close()
-        print("tearDown: close pull", flush=True)
         if not self.pull_socket.closed:
             self.pull_socket.setsockopt(zmq.LINGER, 0)
             self.pull_socket.close()
-        print("tearDown: context.term()", flush=True)
         if not self.context.closed:
             self.context.term()
-        print("tearDown: cleanup files", flush=True)
         if self._zip_fpath.exists():
             os.remove(self._zip_fpath)
         if self._output_fpath.exists():
             os.remove(self._output_fpath)
         if self._tool_output_path.exists():
             shutil.rmtree(self._tool_output_path)
-        print("tearDown: complete", flush=True)
 
     def _run_execution(self, cfg_file):
-        print("starting subprocess", flush=True)
         try:
             completed = subprocess.run(
                 (
@@ -143,32 +88,19 @@ class RunHelloWorldOnServer(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
-            print(f"subprocess finished rc={completed.returncode}")
         except subprocess.TimeoutExpired as e:
-            self.fail(f"hello_world_on_server timeout after {e.timeout}s\n"
-                      f"stdout:\n{e.stdout}\nstderr:\n{e.stderr}")
-        if completed.returncode != 0:
-            print("SUBPROCESS STDOUT:", flush=True)
-            print(completed.stdout, flush=True)
-            print("SUBPROCESS STDERR:", flush=True)
-            print(completed.stderr, flush=True)
+            self.fail(f"hello_world_on_server timeout after {e.timeout}s\nstdout:\n{e.stdout}\nstderr:\n{e.stderr}")
         self.assertEqual(
-            completed.returncode,0, msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
+            completed.returncode, 0, msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
         )
 
     def test_execution(self):
-        print(f"[test_execution] before _run_execution", flush=True)
         self._run_execution("server.cfg")
-        print(f"[test_execution] before check_output_file_contents", flush=True)
         self.check_output_file_contents()
-        print(f"[test_execution] test body complete", flush=True)
 
     def test_execution_with_stonehouse_security(self):
-        print(f"[test_execution_with_stonehouse_security] before _run_execution", flush=True)
         self._run_execution("server_secure.cfg")
-        print(f"[test_execution_with_stonehouse_security] before check_output_file_contents", flush=True)
         self.check_output_file_contents()
-        print(f"[test_execution_with_stonehouse_security] test body complete", flush=True)
 
     def check_output_file_contents(self):
         """Finds the directory where the output file has been downloaded from the server and checks the contents."""

@@ -49,7 +49,6 @@ class ModifyConnectionFilterByScript(unittest.TestCase):
             db_map.commit_session("Add test data.")
         db_map.close()
 
-    @unittest.skip("Skip")
     def test_execution(self):
         completed = subprocess.run(
             (
