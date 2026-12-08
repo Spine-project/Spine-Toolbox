@@ -14,9 +14,9 @@
 
 from unittest import mock
 from PySide6.QtWidgets import QMessageBox
-from spinetoolbox.widgets.custom_menus import RecentProjectsPopupMenu
-from spinetoolbox.helpers import update_recent_projects
 from spinetoolbox.config import LATEST_PROJECT_VERSION
+from spinetoolbox.helpers import update_recent_projects
+from spinetoolbox.widgets.custom_menus import RecentProjectsPopupMenu
 
 
 class TestRecentProjectsPopUpMenu:

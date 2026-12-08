@@ -76,7 +76,9 @@ class RunSimpleImporterOnServer(unittest.TestCase):
             text=True,
         )
         self.assertEqual(
-            completed.returncode, 0, msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
+            completed.returncode,
+            0,
+            msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
         )
         # Check that entities are now in DB
         with DatabaseMapping(self._db_url) as db_map:

@@ -24,7 +24,9 @@ class RunHelloWorldOnServer(unittest.TestCase):
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
             try:
-                self.service = EngineServer("tcp", self._port, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path))
+                self.service = EngineServer(
+                    "tcp", self._port, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path)
+                )
             except Exception as e:
                 # If this happens frequently, we should change the port number or assign the port number dynamically.
                 # If done dynamically, the client .cfg files must be written by the test
@@ -79,7 +81,9 @@ class RunHelloWorldOnServer(unittest.TestCase):
         except subprocess.TimeoutExpired as e:
             self.fail(f"hello_world_on_server timeout after {e.timeout}s\nstdout:\n{e.stdout}\nstderr:\n{e.stderr}")
         self.assertEqual(
-            completed.returncode, 0, msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
+            completed.returncode,
+            0,
+            msg=f"\nSTDOUT:\n{completed.stdout}\n\nSTDERR:\n{completed.stderr}",
         )
 
     def test_execution(self):
