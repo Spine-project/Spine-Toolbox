@@ -4,7 +4,6 @@ import subprocess
 import sys
 import unittest
 import zmq
-import socket
 from spine_engine.server.engine_server import EngineServer, ServerSecurityModel
 from spinedb_api import DatabaseMapping, create_new_spine_database
 from spinedb_api.helpers import sqlite_url_string
@@ -18,23 +17,12 @@ class RunSimpleImporterOnServer(unittest.TestCase):
     _zip_fpath = _root_path.parent / _zip_fname
     _port = 58003
 
-    def port_is_free(self):
-        """Checks that the port required by the test is available."""
-        s = socket.socket()
-        try:
-            s.bind(("127.0.0.1", self._port))
-        except OSError as e:
-            # If this happens frequently, we should change the port number or assign the port number dynamically.
-            # If done dynamically, the client .cfg files must be written by the test
-            self.fail(f"Cannot run test. Port {self._port} is unavailable before EngineServer startup: {e}")
-        finally:
-            s.close()
-
     def setUp(self):
-        self.port_is_free()
         try:
             self.service = EngineServer("tcp", self._port, ServerSecurityModel.NONE, "")
         except Exception as e:
+            # If this happens frequently, we should change the port number or assign the port number dynamically.
+            # If done dynamically, the client .cfg files must be written by the test
             self.fail(f"EngineServer startup failed: {type(e).__name__}: {e}")
         self.context = zmq.Context()
         self.socket = self.context.socket(zmq.DEALER)

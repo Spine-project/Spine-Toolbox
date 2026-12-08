@@ -5,7 +5,6 @@ import subprocess
 import sys
 import unittest
 import zmq
-import socket
 from spine_engine.server.engine_server import EngineServer, ServerSecurityModel
 from spine_items.tool.utils import find_last_output_files
 from spinetoolbox.config import PROJECT_ZIP_FILENAME
@@ -21,25 +20,14 @@ class RunHelloWorldOnServer(unittest.TestCase):
     _server_secfolder_path = _root_path / "server_secfolder"
     _port = 58002
 
-    def port_is_free(self):
-        """Checks that the port required by the test is available."""
-        s = socket.socket()
-        try:
-            s.bind(("0.0.0.0", self._port))
-        except OSError as e:
-            # If this happens frequently, we should change the port number or assign the port number dynamically.
-            # If done dynamically, the client .cfg files must be written by the test
-            self.fail(f"Cannot run test. Port {self._port} is unavailable before EngineServer startup: {e}")
-        finally:
-            s.close()
-
     def setUp(self):
-        self.port_is_free()
         test_name = self.id().split(".")[-1]
         if test_name == "test_execution_with_stonehouse_security":
             try:
                 self.service = EngineServer("tcp", self._port, ServerSecurityModel.STONEHOUSE, str(self._server_secfolder_path))
             except Exception as e:
+                # If this happens frequently, we should change the port number or assign the port number dynamically.
+                # If done dynamically, the client .cfg files must be written by the test
                 self.fail(f"EngineServer startup failed: {type(e).__name__}: {e}")
         else:
             try:
