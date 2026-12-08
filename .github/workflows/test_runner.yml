@@ -17,7 +17,6 @@ on:
 
 jobs:
   call-unit-tests:
-    if: false
     name: Unit tests
     strategy:
       fail-fast: true
