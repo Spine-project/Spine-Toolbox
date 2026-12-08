@@ -17,7 +17,12 @@ class RunSimpleImporterOnServer(unittest.TestCase):
     _zip_fpath = _root_path.parent / _zip_fname
 
     def setUp(self):
-        self.service = EngineServer("tcp", 50003, ServerSecurityModel.NONE, "")
+        try:
+            self.service = EngineServer("tcp", 50003, ServerSecurityModel.NONE, "")
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            raise
         self.context = zmq.Context()
         self.socket = self.context.socket(zmq.DEALER)
         self.socket.identity = "Worker1".encode("ascii")

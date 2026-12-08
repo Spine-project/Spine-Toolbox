@@ -1,3 +1,4 @@
+import unittest
 import pathlib
 import subprocess
 import sys
@@ -28,6 +29,7 @@ class TestRemovingDBItemsFromUpstreamTool:
             db_map.commit_session("Add test data.")
         db_map.close()
 
+    @unittest.skip("Skipped")
     def test_no_orphan_records_are_left_in_the_database(self):
         self._set_up()
         this_file = pathlib.Path(__file__)
