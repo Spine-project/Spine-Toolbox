@@ -149,6 +149,12 @@ The loop has the following condition:
          exit(1)
    print(f"Going for round {num + 1}")
 
+.. note::
+
+   The loop condition script is always executed using the Python interpreter that is running Spine Toolbox. This
+   means that loop conditions cannot use a different Python environment than the one used to launch Spine Toolbox.
+   Selecting a separate interpreter for loop conditions is currently not supported.
+
 The file ``input.txt`` is configured as a command line argument as shown below:
 
 .. image:: img/links_and_loops/minimal_example_loop_properties.png
