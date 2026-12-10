@@ -124,13 +124,13 @@ would then go like this:
 2. Tool (1) is executed.
 3. Loop condition runs, exits with exit code 1, Tool is not executed again.
 
-Here is a minimal example on how to control a loop:
+Here is a minimal example of how to control a loop:
 
 .. image:: img/links_and_loops/loop_example_dag.png
    :align: center
 
-The Tool in the image is set to execute in the source directory from the
-properties tab and has the following specification:
+The Tool in the image is configured to execute in the **source** directory from the **Tool Properties** tab. This
+example will not work in the default **work** directory mode. The Tool uses the following specification:
 
 .. image:: img/links_and_loops/loop_tool_spec.png
    :align: center
@@ -149,11 +149,18 @@ The loop has the following condition:
          exit(1)
    print(f"Going for round {num + 1}")
 
-and has the file ``input.txt`` set as a command line argument.
+The file ``input.txt`` is configured as a command line argument as shown below:
 
-When the Tool is executed, it will run a total of five times. Each time it writes a number, one bigger than the last,
-to the file ``input.txt``. After writing to the file, it passes the file name as a command line argument to the loop.
-The loop then reads all the lines in the text file and exits with code 0 if the number five is not in the file. Because
-the exit code is 0, the Tool fires up again. If the loop runs into the number five when it is reading the text file, it
-exits with code 1, meaning that it will no longer loop the execution. The print statements of the Tool are visible in
-**Python console** and the lines that the loop prints out can be found in the **Event log**.
+.. image:: img/links_and_loops/minimal_example_loop_properties.png
+   :align: center
+   :width: 60%
+
+Before executing the Tool, create an empty ``input.txt`` file in the same folder as the main program file specified
+in the Tool Specification (this is the project directory by default).
+
+When the Tool is executed, it will run a total of five times. Each time it writes a number, one bigger than the
+last, to the file ``input.txt``. After writing to the file, it passes the file name as a command line argument to
+the loop. The loop then reads all the lines in the text file and exits with code 0 if the number five is not in
+the file. Because the exit code is 0, the Tool fires up again. When the loop encounters the number five, it exits
+with code 1, causing the loop to stop. The output printed by the Tool is visible in the **Python Console**, while the
+output printed by the loop can be found in the **Event Log**.
