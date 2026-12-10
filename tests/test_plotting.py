@@ -609,39 +609,55 @@ class TestPlotPivotTableSelection:
 
 
 class TestPlotData(TestCaseWithQApplication):
-    # TODO: still relevant, but needs refactoring. `plot_data` now has signature
-    # `plot_data(dfs: list[pd.DataFrame], plot_widget=None, **selections)` and
-    # takes squeezed DataFrame(s), not `XYData`. The `XYData`/`IndexName`/`TreeNode`
-    # types and `LEGEND_PLACEMENT_THRESHOLD` are gone, and the widget is Bokeh-based
-    # (no `canvas.axes`/`lines`). Rewrite to build DataFrames and assert on
-    # `plot_widget.dataframe` / the rendered HTML.
+    @staticmethod
+    def _html(plot_widget) -> str:
+        return Path(plot_widget.html_path.name).read_text(encoding="utf8")
+
     def test_nothing_to_plot(self):
         plot_widget = plot_data([])
-        self.assertEqual(len(plot_widget.canvas.axes.lines), 0)
+        assert plot_widget
 
     def test_single_plot(self):
-        data = [XYData([-11, -22], [1.1, 2.2], IndexName("x_index", 1), "y", ["index_1"], [IndexName("index name", 0)])]
-        plot_widget = plot_data(data)
-        lines = plot_widget.canvas.axes.lines
-        self.assertEqual(plot_widget.canvas.axes.get_title(), "index_1")
-        self.assertEqual(plot_widget.canvas.axes.get_xlabel(), "x_index", 1)
-        self.assertEqual(plot_widget.canvas.axes.get_ylabel(), "y")
-        self.assertIsNone(plot_widget.canvas.legend_axes.get_legend())
-        self.assertEqual(len(lines), 1)
-        self.assertEqual(list(lines[0].get_xdata(orig=True)), [-11, -22])
-        self.assertEqual(list(lines[0].get_ydata(orig=True)), [1.1, 2.2])
+        df = pd.DataFrame(
+            {
+                "index name": ["index_1", "index_1"],
+                "x_index": [-11, -22],
+                "y": [1.1, 2.2],
+            }
+        )
+        plot_widget = plot_data([df])
+        expected = pd.DataFrame({"x_index": [-11, -22], "y": [1.1, 2.2]})
+        pd.testing.assert_frame_equal(plot_widget.dataframe, expected)
+        html = self._html(plot_widget)
+        self.assertIn("index name=index_1", html)
+        self.assertIn("x_index", html)
+        self.assertIn("y", html)
 
     def test_two_plots_with_shared_and_individual_indexes(self):
-        data = [XYData([-11, -22], [1.1, 2.2], IndexName("x_index", 1), "y", ["index_1"], [IndexName("index name", 0)])]
-        plot_widget = plot_data(data)
-        lines = plot_widget.canvas.axes.lines
-        self.assertEqual(plot_widget.canvas.axes.get_title(), "index_1")
-        self.assertEqual(plot_widget.canvas.axes.get_xlabel(), "x_index")
-        self.assertEqual(plot_widget.canvas.axes.get_ylabel(), "y")
-        self.assertIsNone(plot_widget.canvas.legend_axes.get_legend())
-        self.assertEqual(len(lines), 1)
-        self.assertEqual(list(lines[0].get_xdata(orig=True)), [-11, -22])
-        self.assertEqual(list(lines[0].get_ydata(orig=True)), [1.1, 2.2])
+        df1 = pd.DataFrame(
+            {
+                "index name": ["index_1", "index_1"],
+                "x_index": [-11, -22],
+                "y": [1.1, 2.2],
+            }
+        )
+        df2 = pd.DataFrame(
+            {
+                "index name": ["index_2", "index_2"],
+                "x_index": [-11, -22],
+                "y": [3.3, 4.4],
+            }
+        )
+        plot_widget = plot_data([df1, df2])
+        pd.testing.assert_frame_equal(plot_widget.dataframe, pd.concat([df1, df2], axis=0))
+
+    def test_two_time_series_plots(self):
+        t0 = numpy.datetime64("2022-11-18T16:00:00")
+        t1 = numpy.datetime64("2022-11-18T17:00:00")
+        df1 = pd.DataFrame({"index name": ["index_1", "index_1"], "time": [t0, t1], "y": [1.1, 2.2]})
+        df2 = pd.DataFrame({"index name": ["index_2", "index_2"], "time": [t0, t1], "y": [3.3, 4.4]})
+        plot_widget = plot_data([df1, df2])
+        pd.testing.assert_frame_equal(plot_widget.dataframe, pd.concat([df1, df2], axis=0))
 
     def test_two_time_series_plots(self):
         data = [
