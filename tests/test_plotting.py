@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from itertools import chain
 from unittest.mock import patch
 from pathlib import Path
+from _pytest import monkeypatch
 import numpy
 from PySide6.QtCore import QItemSelectionModel, QModelIndex, QObject
 from PySide6.QtWidgets import QApplication
@@ -274,7 +275,7 @@ def plot_data_passthrough(dfs: list[pd.DataFrame], _ignored_widget) -> pd.DataFr
     return pd.concat(dfs, axis=0)
 
 
-def patched_pivot_table_selection(model, selection, monkeypatch):
+def patched_pivot_table_selection(model, selection, monkeypatch) -> pd.DataFrame:
     from spinetoolbox import plotting
 
     monkeypatch.setattr(plotting, "plot_data", plot_data_passthrough)
