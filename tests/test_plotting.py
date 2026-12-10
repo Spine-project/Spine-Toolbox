@@ -15,13 +15,13 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 from itertools import chain
-from unittest.mock import patch
 from pathlib import Path
 from typing import cast
+from unittest.mock import patch
 import numpy
+import pandas as pd
 from PySide6.QtCore import QItemSelectionModel, QModelIndex, QObject
 from PySide6.QtWidgets import QApplication
-import pandas as pd
 import pytest
 from spinedb_api import (
     Array,
@@ -33,13 +33,13 @@ from spinedb_api import (
     to_database,
 )
 from spinetoolbox.plotting import (
-    _flatten,
     PlottingError,
+    _flatten,
+    check_columns,
+    check_shapes,
     get_ranges,
     get_resource,
     get_variants,
-    check_columns,
-    check_shapes,
     is_sequence,
     pad_num,
     parse_time,

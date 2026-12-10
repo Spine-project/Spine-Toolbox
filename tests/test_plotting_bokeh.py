@@ -1,10 +1,9 @@
 from collections import Counter
 from collections.abc import Iterator
+from typing import NotRequired, TypedDict, TypeVar
 from bokeh.models import Column, DataTable, GlyphRenderer, Line, Model, Plot, Row, TableColumn, Toolbar, UIElement
 import pandas as pd
 import pytest
-from typing import NotRequired, TypedDict, TypeVar
-
 from spinetoolbox.plotting import bokeh_plot_layout
 
 

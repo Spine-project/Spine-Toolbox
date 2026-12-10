@@ -13,10 +13,8 @@
 """Unit tests for the ``plot_widget`` module."""
 
 import json
-
 import pandas as pd
 import pytest
-
 from spinetoolbox.widgets.plot_widget import PlotActions, PlotWidget
 
 

@@ -20,8 +20,7 @@ from importlib import resources
 from itertools import starmap
 from operator import attrgetter, methodcaller
 import re
-from typing import Iterable, Literal, NamedTuple, Sequence, TypeVar, TYPE_CHECKING
-
+from typing import TYPE_CHECKING, Iterable, Literal, NamedTuple, Sequence, TypeVar
 from bokeh.core.properties import String
 from bokeh.embed import file_html
 from bokeh.layouts import column, row
@@ -46,10 +45,9 @@ from bokeh.util.compiler import JavaScript
 import numpy as np
 import pandas as pd
 from PySide6.QtCore import QSize
-
 from spinedb_api import Array, DateTime, IndexedValue, Map, ParameterValueFormatError
 from spinedb_api.dataframes import to_dataframe
-from .mvcmodels.shared import PARSED_ROLE, PARAMETER_VALUE_ROLE
+from .mvcmodels.shared import PARAMETER_VALUE_ROLE, PARSED_ROLE
 
 if TYPE_CHECKING:
     from .widgets.plot_widget import PlotWidget
