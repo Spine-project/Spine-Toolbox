@@ -12,6 +12,7 @@
 
 """Functions for plotting on PlotWidget."""
 
+from collections import Counter
 from contextlib import contextmanager
 import datetime
 import functools
@@ -690,7 +691,18 @@ def plot_pivot_table_selection(model, model_indexes, plot_widget=None):
         row = _match.index(False)
         raise PlottingError(f"mismatching columns at row {row + 2}: {cols[0]} != {cols[row+1]}")
 
-    df = pd.DataFrame(rows, columns=cols[0])
+    # deduplicate column names
+    _cols: list[str] = []
+    dupe_count = Counter(cols[0])
+    dupe_count2 = Counter(cols[0])
+    for val in cols[0]:
+        if dupe_count[val] == 1:
+            _cols.append(val)
+        else:
+            _cols.append(f"{val}_{dupe_count[val]-dupe_count2[val]}")
+            dupe_count2[val] -= 1
+
+    df = pd.DataFrame(rows, columns=_cols)
     return plot_data([df], plot_widget)
 
 
