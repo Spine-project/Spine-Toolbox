@@ -1,6 +1,6 @@
 from collections import Counter
 from collections.abc import Iterator
-from bokeh.models import Column, DataTable, GlyphRenderer, Model, Plot, Row, TableColumn, Toolbar, UIElement
+from bokeh.models import Column, DataTable, GlyphRenderer, Line, Model, Plot, Row, TableColumn, Toolbar, UIElement
 import pandas as pd
 import pytest
 from typing import NotRequired, TypedDict, TypeVar
@@ -194,6 +194,33 @@ def test_layout_figures(example: str, expected: tuple[dict[str, int], ...]):
                 continue
             errs.append(f"({example}, figure {i}): expected {_expected}, found {_actual}")
     assert len(errs) == 0, f"mismatch:\n{'\n'.join(errs)}"
+
+
+def test_two_time_series_plots():
+    times = list(pd.date_range("2022-11-18T10:00", periods=6, freq="h"))
+    sdf = pd.DataFrame(
+        {
+            "index name": ["index_1"] * 6 + ["index_2"] * 6,
+            "time": times * 2,
+            "y": [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8],
+        }
+    )
+    layout = bokeh_plot_layout(sdf, plot_title="")
+    main, _selector = extract_model(layout, Plot)
+    assert main.title.text == ""
+    assert main.xaxis[0].axis_label == "time"
+    assert main.yaxis[0].axis_label == "y"
+    lines = [
+        renderer
+        for renderer in main.renderers
+        if isinstance(renderer, GlyphRenderer) and isinstance(renderer.glyph, Line)
+    ]
+    assert [list(renderer.data_source.data["y"]) for renderer in lines] == [
+        [1.1, 1.2, 1.3, 1.4, 1.5, 1.6],
+        [3.3, 3.4, 3.5, 3.6, 3.7, 3.8],
+    ]
+    (legend,) = main.legend
+    assert [item.label.value for item in legend.items] == ["index name=='index_1'", "index name=='index_2'"]
 
 
 @pytest.mark.parametrize(
