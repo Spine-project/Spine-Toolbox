@@ -33,7 +33,6 @@ from bokeh.models import (
     FactorRange,
     HoverTool,
     Legend,
-    Plot,
     RangeTool,
     Row,
     SaveTool,
