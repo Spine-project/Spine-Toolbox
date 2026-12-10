@@ -187,6 +187,7 @@ def values():
         "time_pattern": TimePattern(["D1", "D2"], [1.0, 2.0], index_name="t"),
         "time_series": ts,
         "nested_map": Map(["a", "b"], [m1, m2], index_name="index_1"),
+        "nested_map_of_ts": Map(["p"], [Map(["a", "b"], [ts, ts], index_name="index_1")], index_name="index_0"),
         "flat_map": Map(["a", "b"], [1.0, 2.0], index_name="index_1"),
         "map_of_ts": Map(["a"], [ts], index_name="index_1"),
         "map_of_array": Map(["a"], [Array([1.0, 2.0], index_name="i")], index_name="index_1"),
@@ -200,6 +201,7 @@ def values():
         ("time_pattern", ["t", "value"]),
         ("time_series", ["t", "value"]),
         ("nested_map", ["index_1", "index_2", "value"]),
+        ("nested_map_of_ts", ["index_0", "index_1", "t", "value"]),
         ("flat_map", ["index_1", "value"]),
         ("map_of_ts", ["index_1", "t", "value"]),
     ],
@@ -216,6 +218,7 @@ def test_columns(values, key, expected_columns):
         ("time_pattern", (2, 2)),
         ("time_series", (2, 2)),
         ("nested_map", (3, 3)),
+        ("nested_map_of_ts", (4, 4)),
         ("flat_map", (2, 2)),
         ("map_of_ts", (2, 3)),
     ],
@@ -225,9 +228,24 @@ def test_shape(values, key, expected_shape):
     assert numpy.shape(rows) == expected_shape
 
 
-def test_nested_map_rows(values):
-    _, rows = _flatten(values["nested_map"], top=True, drop_array_index=True)
-    assert rows == [["a", "x", 1.0], ["a", "y", 2.0], ["b", "z", 3.0]]
+@pytest.mark.parametrize(
+    "key, expected",
+    [
+        ("nested_map", [["a", "x", 1.0], ["a", "y", 2.0], ["b", "z", 3.0]]),
+        (
+            "nested_map_of_ts",
+            [
+                ["p", "a", numpy.datetime64("2020-01-01"), 1.0],
+                ["p", "a", numpy.datetime64("2020-01-02"), 2.0],
+                ["p", "b", numpy.datetime64("2020-01-01"), 1.0],
+                ["p", "b", numpy.datetime64("2020-01-02"), 2.0],
+            ],
+        ),
+    ],
+)
+def test_nested_map_rows(values, key, expected):
+    _, rows = _flatten(values[key], top=True, drop_array_index=True)
+    assert rows == expected
 
 
 def test_nested_array_keeps_index(values):
