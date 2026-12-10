@@ -603,6 +603,26 @@ def plot_barchart(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, **selecti
     return column(fig)
 
 
+def _to_dataframe(item):
+    """Converts a parameter value or definition item to a dataframe for plotting.
+
+    Parameter definitions hold a class-wide default value and have no entity or
+    alternative, so unlike parameter values they contribute no entity columns.
+    """
+    mapped_item = item.mapped_item
+    if mapped_item.item_type != "parameter_definition":
+        return to_dataframe(item)
+    value = mapped_item["arrow_value"]
+    value_frame = value.to_pandas() if hasattr(value, "to_pandas") else pd.DataFrame({"value": [value]})
+    metadata = pd.DataFrame(
+        {
+            "entity_class_name": pd.Categorical([mapped_item["entity_class_name"]] * len(value_frame)),
+            "parameter_definition_name": pd.Categorical([mapped_item["name"]] * len(value_frame)),
+        }
+    )
+    return pd.concat([metadata, value_frame.reset_index(drop=True)], axis="columns")
+
+
 def plot_parameter_table_selection(model, model_indexes, value_section_label, plot_widget=None):
     """
     Returns a plot widget with plots of the selected indexes.
@@ -622,7 +642,7 @@ def plot_parameter_table_selection(model, model_indexes, value_section_label, pl
     if not model_indexes:
         raise PlottingError("Nothing to plot.")
     dfs = [
-        to_dataframe(model.index(i.row(), i.column()).data(PARAMETER_VALUE_ROLE))
+        _to_dataframe(model.index(i.row(), i.column()).data(PARAMETER_VALUE_ROLE))
         for i in sorted(model_indexes, key=methodcaller("row"))
     ]
     return plot_data(dfs, plot_widget)
