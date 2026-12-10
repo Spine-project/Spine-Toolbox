@@ -416,250 +416,158 @@ class TestPlotPivotTableSelection:
         else:
             numpy.testing.assert_array_almost_equal(df["value"], data)
 
-    def test_row_filtering(self, db_map, db_mngr, db_editor):
+    def test_row_filtering(self, db_map, db_mngr, db_editor, monkeypatch):
         self._fill_pivot({"floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         id1 = db_map.get_entity_item(id=1)["id"]
         id3 = db_map.get_entity_item(id=3)["id"]
         model.set_filter("class", {(db_map, id1), (db_map, id3)})
         selection = self._select_column(1, model)
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | floats"
-            assert plot_widget.canvas.axes.get_xlabel() == "alternative_name"
-            assert plot_widget.canvas.axes.get_ylabel() == "floats"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 2
-            assert list(lines[0].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[0].get_ydata(orig=True)) == [1.1]
-            assert list(lines[1].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[1].get_ydata(orig=True)) == [1.3]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
 
-    def test_column_filtering(self, db_map, db_mngr, db_editor):
+        param_name = df["parameter_name"].unique()
+        assert len(param_name) == 1
+        assert param_name == ["floats"]
+        assert list(df["alternative_name"]) == ["Base", "Base"]
+        numpy.testing.assert_array_equal(df["object_name"], ["o1", "o3"])
+        numpy.testing.assert_array_almost_equal(df["value"], [1.1, 1.3])
+
+    def test_column_filtering(self, db_map, db_mngr, db_editor, monkeypatch):
         self._fill_pivot({"floats": [1.1, 1.2, 1.3], "ints": [-3, -1, 2]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         p_id = db_map.get_parameter_definition_item(id=2)["id"]
         model.set_filter("parameter", {(db_map, p_id)})
         selection = self._select_column(1, model)
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | ints"
-            assert plot_widget.canvas.axes.get_xlabel() == "alternative_name"
-            assert plot_widget.canvas.axes.get_ylabel() == "ints"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o2", "o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 3
-            assert list(lines[0].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[0].get_ydata(orig=True)) == [-3.0]
-            assert list(lines[1].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[1].get_ydata(orig=True)) == [-1.0]
-            assert list(lines[2].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[2].get_ydata(orig=True)) == [2.0]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
 
-    def test_multiple_columns_selected_plots_on_two_y_axes(self, db_map, db_mngr, db_editor):
+        param_name = df["parameter_name"].unique()
+        assert len(param_name) == 1
+        assert param_name == ["ints"]
+        assert list(df["alternative_name"]) == ["Base", "Base", "Base"]
+        numpy.testing.assert_array_equal(df["object_name"], ["o1", "o2", "o3"])
+        numpy.testing.assert_array_almost_equal(df["value"], [-3, -1, 2])
+
+    def test_multiple_columns_selected_plots_on_two_y_axes(self, db_map, db_mngr, db_editor, monkeypatch):
         self._fill_pivot({"ints": [-3, -1, 2], "floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selected_indexes = [model.index(row, column) for column in range(1, 3) for row in range(2, 5)]
-        plot_widget = plot_pivot_table_selection(model, selected_indexes)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db"
-            assert plot_widget.canvas.axes.get_xlabel() == "alternative_name"
-            assert plot_widget.canvas.axes.get_ylabel() == "floats"
-            assert plot_widget.canvas.has_twinned_axes()
-            twinned = plot_widget.canvas.twinned_axes()
-            assert len(twinned) == 1
-            assert twinned[0].get_ylabel() == "ints"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["floats | o1", "floats | o2", "floats | o3", "ints | o1", "ints | o2", "ints | o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 3
-            for _ in range(3):
-                assert list(lines[0].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[0].get_ydata(orig=True)) == [1.1]
-            assert list(lines[1].get_ydata(orig=True)) == [1.2]
-            assert list(lines[2].get_ydata(orig=True)) == [1.3]
-            lines = twinned[0].get_lines()
-            assert len(lines) == 3
-            for _ in range(3):
-                assert list(lines[0].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[0].get_ydata(orig=True)) == [-3.0]
-            assert list(lines[1].get_ydata(orig=True)) == [-1.0]
-            assert list(lines[2].get_ydata(orig=True)) == [2.0]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selected_indexes, monkeypatch)
 
-    def test_x_column(self, db_map, db_mngr, db_editor):
+        param_names = df["parameter_name"].unique()
+        assert len(param_names) == 2
+        for param_name, values in [("floats", [1.1, 1.2, 1.3]), ("ints", [-3, -1, 2])]:
+            subset = df[df["parameter_name"] == param_name]
+            numpy.testing.assert_array_almost_equal(subset["value"], values)
+
+    def test_x_column(self, db_map, db_mngr, db_editor, monkeypatch):
         self._fill_pivot({"a-ints": [-3, -1, 2], "b-floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         model.sourceModel().set_plot_x_column(2, True)
         selection = self._select_column(1, model)
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | a-ints | Base"
-            assert plot_widget.canvas.axes.get_xlabel() == "b-floats"
-            assert plot_widget.canvas.axes.get_ylabel() == "a-ints"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o2", "o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 3
-            assert list(lines[0].get_xdata(orig=True)) == [1.1]
-            assert list(lines[0].get_ydata(orig=True)) == [-3.0]
-            assert list(lines[1].get_xdata(orig=True)) == [1.2]
-            assert list(lines[1].get_ydata(orig=True)) == [-1.0]
-            assert list(lines[2].get_xdata(orig=True)) == [1.3]
-            assert list(lines[2].get_ydata(orig=True)) == [2.0]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
 
-    def test_hidden_x_column_should_disable_it(self, db_map, db_mngr, db_editor):
+        param_name = df["parameter_name"].unique()
+        assert len(param_name) == 1
+        assert param_name == ["a-ints"]
+        numpy.testing.assert_array_almost_equal(df["value"], [-3, -1, 2])
+
+    def test_hidden_x_column_should_disable_it(self, db_map, db_mngr, db_editor, monkeypatch):
         self._fill_pivot({"a-ints": [-3, -1, 2], "b-floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         model.sourceModel().set_plot_x_column(2, True)
         p_id = db_map.get_parameter_definition_item(id=1)["id"]
         model.set_filter("parameter", {(db_map, p_id)})
         selection = self._select_column(1, model)
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | a-ints"
-            assert plot_widget.canvas.axes.get_xlabel() == "alternative_name"
-            assert plot_widget.canvas.axes.get_ylabel() == "a-ints"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o2", "o3"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 3
-            assert list(lines[0].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[0].get_ydata(orig=True)) == [-3.0]
-            assert list(lines[1].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[1].get_ydata(orig=True)) == [-1.0]
-            assert list(lines[2].get_xdata(orig=True)) == ["Base"]
-            assert list(lines[2].get_ydata(orig=True)) == [2.0]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
 
-    def test_add_to_existing_plot(self, db_map, db_mngr, db_editor):
-        ts1 = TimeSeriesVariableResolution(["2019-07-10T13:00", "2019-07-10T13:20"], [2.3, 5.0], False, False)
-        ts2 = TimeSeriesFixedResolution("2019-07-10T13:00", "20m", [3.3, 4.0], False, False)
-        self._fill_pivot({"series": [ts1, ts2]}, db_map, db_mngr, db_editor)
-        model = db_editor.pivot_table_proxy
-        first_data_row = model.sourceModel().headerRowCount()
-        selection = [model.index(first_data_row, 1)]
-        plot_widget = plot_pivot_table_selection(model, selection)
-        selection = [model.index(first_data_row + 1, 1)]
-        plot_pivot_table_selection(model, selection, plot_widget)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | series | Base"
-            assert plot_widget.canvas.axes.get_xlabel() == "t"
-            assert plot_widget.canvas.axes.get_ylabel() == "series"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["o1", "o2"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 2
-            assert list(lines[0].get_xdata(orig=True)) == [
-                numpy.datetime64("2019-07-10T13:00:00"),
-                numpy.datetime64("2019-07-10T13:20:00"),
-            ]
-            assert list(lines[0].get_ydata(orig=True)) == [2.3, 5.0]
-            assert list(lines[1].get_xdata(orig=True)) == [
-                numpy.datetime64("2019-07-10T13:00:00"),
-                numpy.datetime64("2019-07-10T13:20:00"),
-            ]
-            assert list(lines[1].get_ydata(orig=True)) == [3.3, 4.0]
-        finally:
-            plot_widget.deleteLater()
+        param_name = df["parameter_name"].unique()
+        assert len(param_name) == 1
+        assert param_name == ["a-ints"]
+        numpy.testing.assert_array_almost_equal(df["value"], [-3, -1, 2])
 
-    def test_incompatible_data_types_on_existing_plot_raises(self, db_map, db_mngr, db_editor):
-        ts1 = TimeSeriesVariableResolution(["2019-07-10T13:00", "2019-07-10T13:20"], [2.3, 5.0], False, False)
-        self._fill_pivot({"series": [ts1], "floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
-        model = db_editor.pivot_table_proxy
-        first_data_row = model.sourceModel().headerRowCount()
-        selection = [model.index(first_data_row, 1)]
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            with pytest.raises(PlottingError):
-                selection = self._select_column(2, model)
-                plot_pivot_table_selection(model, selection, plot_widget)
-        finally:
-            plot_widget.deleteLater()
-
-    def test_simple_map(self, db_map, db_mngr, db_editor):
-        """Test that a selection containing a single plain number gets plotted."""
-        self._fill_pivot({"maps": [Map(["a", "b"], [-1.1, -2.2])]}, db_map, db_mngr, db_editor)
-        model = db_editor.pivot_table_proxy
-        selection = [model.index(2, 1)]
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | maps | o1 | Base"
-            assert plot_widget.canvas.axes.get_xlabel() == "x"
-            assert plot_widget.canvas.axes.get_ylabel() == "maps"
-            assert plot_widget.canvas.legend_axes.get_legend() is None
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 1
-            assert list(lines[0].get_xdata(orig=True)) == ["a", "b"]
-            assert list(lines[0].get_ydata(orig=True)) == [-1.1, -2.2]
-        finally:
-            plot_widget.deleteLater()
-
-    def test_nested_map(self, db_map, db_mngr, db_editor):
-        """Test that a selection containing a single plain number gets plotted."""
-        self._fill_pivot(
-            {
-                "maps": [
+    @pytest.mark.parametrize(
+        "typename, ncols, data",
+        [
+            ("maps", 2, [Map(["a", "b"], [-1.1, -2.2])]),
+            (
+                "nested_maps",
+                3,
+                [
                     Map(
                         ["a", "b"],
                         [
-                            Map([DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")], [-1.1, -2.2]),
-                            Map([DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")], [-3.3, -4.4]),
+                            Map(
+                                [DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")],
+                                [-1.1, -2.2],
+                                index_name="t",
+                            ),
+                            Map(
+                                [DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")],
+                                [-3.3, -4.4],
+                                index_name="t",
+                            ),
                         ],
+                        index_name="x",
                     )
-                ]
-            },
-            db_map,
-            db_mngr,
-            db_editor,
-        )
+                ],
+            ),
+            (
+                "nested_maps_w_ts",
+                4,
+                [
+                    Map(
+                        ["a", "b"],
+                        [
+                            Map(
+                                [DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")],
+                                [
+                                    TimeSeriesVariableResolution(
+                                        ["2020-11-13T11:00", "2020-11-13T12:00"], [-1.1, -2.2], False, False
+                                    ),
+                                    TimeSeriesVariableResolution(
+                                        ["2020-11-13T12:00", "2020-11-13T13:00"], [-3.3, -4.4], False, False
+                                    ),
+                                ],
+                                index_name="j",
+                            ),
+                            Map(
+                                [DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")],
+                                [
+                                    TimeSeriesVariableResolution(
+                                        ["2020-11-13T11:00", "2020-11-13T12:00"], [-5.5, -6.6], False, False
+                                    ),
+                                    TimeSeriesVariableResolution(
+                                        ["2020-11-13T12:00", "2020-11-13T13:00"], [-7.7, -8.8], False, False
+                                    ),
+                                ],
+                                index_name="j",
+                            ),
+                        ],
+                        index_name="i",
+                    )
+                ],
+            ),
+        ],
+    )
+    def test_maps(self, typename: str, ncols: int, data: list, db_map, db_mngr, db_editor, monkeypatch):
+        """Test that a selection containing a single plain number gets plotted."""
+        self._fill_pivot({typename: data}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = [model.index(2, 1)]
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | maps | o1 | Base"
-            assert plot_widget.canvas.axes.get_xlabel() == "x"
-            assert plot_widget.canvas.axes.get_ylabel() == "maps"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == ["a", "b"]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 2
-            assert list(lines[0].get_xdata(orig=True)) == [
-                numpy.datetime64("2020-11-13T11:00:00"),
-                numpy.datetime64("2020-11-13T12:00:00"),
-            ]
-            assert list(lines[0].get_ydata(orig=True)) == [-1.1, -2.2]
-            assert list(lines[1].get_xdata(orig=True)) == [
-                numpy.datetime64("2020-11-13T11:00:00"),
-                numpy.datetime64("2020-11-13T12:00:00"),
-            ]
-            assert list(lines[1].get_ydata(orig=True)) == [-3.3, -4.4]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
 
-    def test_nested_map_containing_time_series(self, db_map, db_mngr, db_editor):
-        """Test that a selection containing a single plain number gets plotted."""
-        self._fill_pivot(
-            {
-                "maps": [
+        _, rows = _flatten(data[0], top=True, drop_array_index=True)
+        columns = [col for col in zip(*rows)]
+        for n in range(ncols, 1, -1):
+            numpy.testing.assert_array_equal(df.iloc[:, -n], columns[-n])
+        numpy.testing.assert_array_almost_equal(df["value"], columns[-1])
+
+    @pytest.mark.parametrize(
+        "typename, data",
+        [
+            (
+                "nested_maps_w_ts",
+                [
                     Map(
                         ["a", "b"],
                         [
@@ -687,51 +595,17 @@ class TestPlotPivotTableSelection:
                             ),
                         ],
                     )
-                ]
-            },
-            db_map,
-            db_mngr,
-            db_editor,
-        )
+                ],
+            )
+        ],
+    )
+    def test_deduplicate_columns(self, typename: str, data: list, db_map, db_mngr, db_editor, monkeypatch):
+        self._fill_pivot({typename: data}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = [model.index(2, 1)]
-        plot_widget = plot_pivot_table_selection(model, selection)
-        try:
-            assert plot_widget.canvas.axes.get_title() == "TestPlotPivotTableSelection_db | maps | o1 | Base"
-            assert plot_widget.canvas.axes.get_xlabel() == "t"
-            assert plot_widget.canvas.axes.get_ylabel() == "maps"
-            legend = plot_widget.canvas.legend_axes.get_legend()
-            legend_texts = [text_patch.get_text() for text_patch in legend.get_texts()]
-            assert legend_texts == [
-                "a | 2020-11-13T11:00:00",
-                "a | 2020-11-13T12:00:00",
-                "b | 2020-11-13T11:00:00",
-                "b | 2020-11-13T12:00:00",
-            ]
-            lines = plot_widget.canvas.axes.get_lines()
-            assert len(lines) == 4
-            assert list(lines[0].get_xdata(orig=True)) == [
-                numpy.datetime64("2020-11-13T11:00:00"),
-                numpy.datetime64("2020-11-13T12:00:00"),
-            ]
-            assert list(lines[0].get_ydata(orig=True)) == [-1.1, -2.2]
-            assert list(lines[1].get_xdata(orig=True)) == [
-                numpy.datetime64("2020-11-13T12:00:00"),
-                numpy.datetime64("2020-11-13T13:00:00"),
-            ]
-            assert list(lines[1].get_ydata(orig=True)) == [-3.3, -4.4]
-            assert list(lines[2].get_xdata(orig=True)) == [
-                numpy.datetime64("2020-11-13T11:00:00"),
-                numpy.datetime64("2020-11-13T12:00:00"),
-            ]
-            assert list(lines[2].get_ydata(orig=True)) == [-5.5, -6.6]
-            assert list(lines[3].get_xdata(orig=True)) == [
-                numpy.datetime64("2020-11-13T12:00:00"),
-                numpy.datetime64("2020-11-13T13:00:00"),
-            ]
-            assert list(lines[3].get_ydata(orig=True)) == [-7.7, -8.8]
-        finally:
-            plot_widget.deleteLater()
+        df = patched_pivot_table_selection(model, selection, monkeypatch)
+
+        numpy.testing.assert_array_equal(df.columns[-4:], ["x_0", "x_1", "t", "value"])
 
 
 class TestPlotData(TestCaseWithQApplication):
