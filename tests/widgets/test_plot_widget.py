@@ -79,11 +79,18 @@ def test_download_filtered_csv_exports_visible_series_only(plot_widget, bridge, 
         "spinetoolbox.widgets.plot_widget.QFileDialog.getSaveFileName",
         lambda *args, **kwargs: (str(output), ""),
     )
+    # auto-dismiss the "all legend items hidden" warning instead of blocking on a modal dialog
+    monkeypatch.setattr("spinetoolbox.widgets.plot_widget.WarnUser.exec", lambda *args, **kwargs: None)
 
     bridge.downloadFilteredCsv(json.dumps(["scenario=='base'"]))
-
     assert pd.read_csv(output).to_dict("list") == {
         "scenario": ["base", "base"],
         "x": [1, 2],
         "y": [1.0, 2.0],
     }
+
+    bridge.downloadFilteredCsv(json.dumps([]))
+    pd.testing.assert_frame_equal(pd.read_csv(output), plot_widget.dataframe)
+
+    bridge.downloadFilteredCsv(json.dumps(["ALL"]))
+    pd.testing.assert_frame_equal(pd.read_csv(output), plot_widget.dataframe)
