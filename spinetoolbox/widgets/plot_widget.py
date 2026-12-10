@@ -61,6 +61,7 @@ class PlotWidget(QWidget):
 
         self._layout = QVBoxLayout(self)
         self.canvas = QWebEngineView()
+        self._df: pd.DataFrame | None = None
         self.html_path = tempfile.NamedTemporaryFile(suffix=".html")
         self.canvas.setUrl(QUrl.fromLocalFile(self.html_path.name))
         self._layout.addWidget(self.canvas)
