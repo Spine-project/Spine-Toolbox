@@ -12,11 +12,12 @@
 
 """Unit tests for the plotting module."""
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from itertools import chain
 from unittest.mock import patch
 from pathlib import Path
-from _pytest import monkeypatch
+from typing import cast
 import numpy
 from PySide6.QtCore import QItemSelectionModel, QModelIndex, QObject
 from PySide6.QtWidgets import QApplication
@@ -46,6 +47,7 @@ from spinetoolbox.plotting import (
     plot_pivot_table_selection,
     squeeze_df,
 )
+from spinetoolbox.widgets.plot_widget import PlotWidget
 from tests.mock_helpers import TestCaseWithQApplication
 
 
@@ -293,11 +295,12 @@ def plot_data_passthrough(dfs: list[pd.DataFrame], _ignored_widget) -> pd.DataFr
     return pd.concat(dfs, axis=0)
 
 
-def patched_pivot_table_selection(model, selection, monkeypatch) -> pd.DataFrame:
+@contextmanager
+def patched_pivot_table_selection(model, selection) -> Iterator[pd.DataFrame]:
     from spinetoolbox import plotting
 
-    monkeypatch.setattr(plotting, "plot_data", plot_data_passthrough)
-    return plot_pivot_table_selection(model, selection)
+    with patch.object(plotting, "plot_data", plot_data_passthrough):
+        yield cast(pd.DataFrame, plot_pivot_table_selection(model, selection))
 
 
 # TODO: still relevant, but needs refactoring. `plot_pivot_table_selection`
@@ -369,21 +372,24 @@ class TestPlotPivotTableSelection:
         data_rows_end = model.sourceModel().rowCount()
         return [model.index(row, column) for row in range(first_data_row, data_rows_end)]
 
-    def test_common(self, db_map, db_mngr, db_editor, monkeypatch):
+    def test_common(self, db_map, db_mngr, db_editor):
         self._fill_pivot({"floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = self._select_column(1, model)
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
+        with patched_pivot_table_selection(model, selection) as df:
+            schema_cols = ["database", "parameter_name", "object_name", "alternative_name"]
+            numpy.testing.assert_array_equal(df.columns[:-1], schema_cols)
 
-        df_cols = ["database", "parameter_name", "object_name", "alternative_name", "value"]
-        numpy.testing.assert_array_equal(df.columns, df_cols)
+            single_val_cols = ["database", "alternative_name"]
+            db_alt = df[single_val_cols].drop_duplicates().to_numpy()
+            assert len(db_alt) == 1
+            expected = ["TestPlotPivotTableSelection_db", "Base"]
+            numpy.testing.assert_array_equal(db_alt[0], expected)
+            numpy.testing.assert_array_equal(df["object_name"], ["o1", "o2", "o3"])
 
-        single_val_cols = ["database", "alternative_name"]
-        db_alt = df[single_val_cols].drop_duplicates().to_numpy()
-        assert len(db_alt) == 1
-        expected = ["TestPlotPivotTableSelection_db", "Base"]
-        numpy.testing.assert_array_equal(db_alt[0], expected)
-        numpy.testing.assert_array_equal(df["object_name"], ["o1", "o2", "o3"])
+        plot_widget = plot_pivot_table_selection(model, selection)
+        assert isinstance(plot_widget, PlotWidget)
+        numpy.testing.assert_array_almost_equal(plot_widget.dataframe["value"], [1.1, 1.2, 1.3])
 
     @pytest.mark.parametrize(
         "typename, data",
@@ -400,89 +406,95 @@ class TestPlotPivotTableSelection:
             ),
         ],
     )
-    def test_arrays(self, typename: str, data: list, db_map, db_mngr, db_editor, monkeypatch):
+    def test_arrays(self, typename: str, data: list, db_map, db_mngr, db_editor):
         self._fill_pivot({typename: data}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = self._select_column(1, model)
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
+        with patched_pivot_table_selection(model, selection) as df:
+            param_name = df["parameter_name"].unique()
+            assert len(param_name) == 1
+            assert param_name == typename
 
-        param_name = df["parameter_name"].unique()
-        assert len(param_name) == 1
-        assert param_name == typename
-
+        plot_widget = plot_pivot_table_selection(model, selection)
+        df = plot_widget.dataframe
         if typename == "series":
             numpy.testing.assert_array_equal(df["t"], list(chain.from_iterable(i.indexes for i in data)))
             numpy.testing.assert_array_almost_equal(df["value"], list(chain.from_iterable(i.values for i in data)))
         else:
             numpy.testing.assert_array_almost_equal(df["value"], data)
 
-    def test_row_filtering(self, db_map, db_mngr, db_editor, monkeypatch):
+    def test_row_filtering(self, db_map, db_mngr, db_editor):
         self._fill_pivot({"floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         id1 = db_map.get_entity_item(id=1)["id"]
         id3 = db_map.get_entity_item(id=3)["id"]
         model.set_filter("class", {(db_map, id1), (db_map, id3)})
         selection = self._select_column(1, model)
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
+        with patched_pivot_table_selection(model, selection) as df:
+            param_name = df["parameter_name"].unique()
+            assert len(param_name) == 1
+            assert param_name == ["floats"]
+            assert list(df["alternative_name"]) == ["Base", "Base"]
+            numpy.testing.assert_array_equal(df["object_name"], ["o1", "o3"])
 
-        param_name = df["parameter_name"].unique()
-        assert len(param_name) == 1
-        assert param_name == ["floats"]
-        assert list(df["alternative_name"]) == ["Base", "Base"]
-        numpy.testing.assert_array_equal(df["object_name"], ["o1", "o3"])
+        df = plot_pivot_table_selection(model, selection).dataframe
         numpy.testing.assert_array_almost_equal(df["value"], [1.1, 1.3])
 
-    def test_column_filtering(self, db_map, db_mngr, db_editor, monkeypatch):
+    def test_column_filtering(self, db_map, db_mngr, db_editor):
         self._fill_pivot({"floats": [1.1, 1.2, 1.3], "ints": [-3, -1, 2]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         p_id = db_map.get_parameter_definition_item(id=2)["id"]
         model.set_filter("parameter", {(db_map, p_id)})
         selection = self._select_column(1, model)
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
+        with patched_pivot_table_selection(model, selection) as df:
+            param_name = df["parameter_name"].unique()
+            assert len(param_name) == 1
+            assert param_name == ["ints"]
+            assert list(df["alternative_name"]) == ["Base", "Base", "Base"]
+            numpy.testing.assert_array_equal(df["object_name"], ["o1", "o2", "o3"])
 
-        param_name = df["parameter_name"].unique()
-        assert len(param_name) == 1
-        assert param_name == ["ints"]
-        assert list(df["alternative_name"]) == ["Base", "Base", "Base"]
-        numpy.testing.assert_array_equal(df["object_name"], ["o1", "o2", "o3"])
+        df = plot_pivot_table_selection(model, selection).dataframe
         numpy.testing.assert_array_almost_equal(df["value"], [-3, -1, 2])
 
-    def test_multiple_columns_selected_plots_on_two_y_axes(self, db_map, db_mngr, db_editor, monkeypatch):
+    def test_multiple_columns_selected_plots_on_two_y_axes(self, db_map, db_mngr, db_editor):
         self._fill_pivot({"ints": [-3, -1, 2], "floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selected_indexes = [model.index(row, column) for column in range(1, 3) for row in range(2, 5)]
-        df = patched_pivot_table_selection(model, selected_indexes, monkeypatch)
+        with patched_pivot_table_selection(model, selected_indexes) as df:
+            param_names = df["parameter_name"].unique()
+            assert len(param_names) == 2
 
-        param_names = df["parameter_name"].unique()
-        assert len(param_names) == 2
+        df = plot_pivot_table_selection(model, selected_indexes).dataframe
         for param_name, values in [("floats", [1.1, 1.2, 1.3]), ("ints", [-3, -1, 2])]:
             subset = df[df["parameter_name"] == param_name]
             numpy.testing.assert_array_almost_equal(subset["value"], values)
 
-    def test_x_column(self, db_map, db_mngr, db_editor, monkeypatch):
+    def test_x_column(self, db_map, db_mngr, db_editor):
         self._fill_pivot({"a-ints": [-3, -1, 2], "b-floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         model.sourceModel().set_plot_x_column(2, True)
         selection = self._select_column(1, model)
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
+        with patched_pivot_table_selection(model, selection) as df:
+            param_name = df["parameter_name"].unique()
+            assert len(param_name) == 1
+            assert param_name == ["a-ints"]
 
-        param_name = df["parameter_name"].unique()
-        assert len(param_name) == 1
-        assert param_name == ["a-ints"]
+        df = plot_pivot_table_selection(model, selection).dataframe
         numpy.testing.assert_array_almost_equal(df["value"], [-3, -1, 2])
 
-    def test_hidden_x_column_should_disable_it(self, db_map, db_mngr, db_editor, monkeypatch):
+    def test_hidden_x_column_should_disable_it(self, db_map, db_mngr, db_editor):
         self._fill_pivot({"a-ints": [-3, -1, 2], "b-floats": [1.1, 1.2, 1.3]}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         model.sourceModel().set_plot_x_column(2, True)
         p_id = db_map.get_parameter_definition_item(id=1)["id"]
         model.set_filter("parameter", {(db_map, p_id)})
         selection = self._select_column(1, model)
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
+        with patched_pivot_table_selection(model, selection) as df:
+            param_name = df["parameter_name"].unique()
+            assert len(param_name) == 1
+            assert param_name == ["a-ints"]
 
-        param_name = df["parameter_name"].unique()
-        assert len(param_name) == 1
-        assert param_name == ["a-ints"]
+        df = plot_pivot_table_selection(model, selection).dataframe
         numpy.testing.assert_array_almost_equal(df["value"], [-3, -1, 2])
 
     @pytest.mark.parametrize(
@@ -519,7 +531,7 @@ class TestPlotPivotTableSelection:
                         ["a", "b"],
                         [
                             Map(
-                                [DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")],
+                                ["p", "q"],
                                 [
                                     TimeSeriesVariableResolution(
                                         ["2020-11-13T11:00", "2020-11-13T12:00"], [-1.1, -2.2], False, False
@@ -531,7 +543,7 @@ class TestPlotPivotTableSelection:
                                 index_name="j",
                             ),
                             Map(
-                                [DateTime("2020-11-13T11:00"), DateTime("2020-11-13T12:00")],
+                                ["p", "q"],
                                 [
                                     TimeSeriesVariableResolution(
                                         ["2020-11-13T11:00", "2020-11-13T12:00"], [-5.5, -6.6], False, False
@@ -549,13 +561,12 @@ class TestPlotPivotTableSelection:
             ),
         ],
     )
-    def test_maps(self, typename: str, ncols: int, data: list, db_map, db_mngr, db_editor, monkeypatch):
+    def test_maps(self, typename: str, ncols: int, data: list, db_map, db_mngr, db_editor):
         """Test that a selection containing a single plain number gets plotted."""
         self._fill_pivot({typename: data}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = [model.index(2, 1)]
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
-
+        df = plot_pivot_table_selection(model, selection).dataframe
         _, rows = _flatten(data[0], top=True, drop_array_index=True)
         columns = [col for col in zip(*rows)]
         for n in range(ncols, 1, -1):
@@ -599,13 +610,12 @@ class TestPlotPivotTableSelection:
             )
         ],
     )
-    def test_deduplicate_columns(self, typename: str, data: list, db_map, db_mngr, db_editor, monkeypatch):
+    def test_deduplicate_columns(self, typename: str, data: list, db_map, db_mngr, db_editor):
         self._fill_pivot({typename: data}, db_map, db_mngr, db_editor)
         model = db_editor.pivot_table_proxy
         selection = [model.index(2, 1)]
-        df = patched_pivot_table_selection(model, selection, monkeypatch)
-
-        numpy.testing.assert_array_equal(df.columns[-4:], ["x_0", "x_1", "t", "value"])
+        with patched_pivot_table_selection(model, selection) as df:
+            numpy.testing.assert_array_equal(df.columns[-4:], ["x_0", "x_1", "t", "value"])
 
 
 class TestPlotData(TestCaseWithQApplication):
