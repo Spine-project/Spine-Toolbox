@@ -87,6 +87,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QStyle,
     QWidget,
+    QComboBox,
 )
 from spine_engine.logger_interface import LoggerInterface
 from spine_engine.utils.helpers import resolve_current_python_interpreter, resolve_default_julia_executable
@@ -101,7 +102,6 @@ from .config import (
 from .font import TOOLBOX_FONT
 
 if TYPE_CHECKING:
-    from PySide6.QtWidgets import QComboBox
     from .execution_models import ExecutionModels
     from .ui_main import ToolboxUI
 
@@ -1080,35 +1080,6 @@ def select_dir(parent, title, initial_path=None):
     return answer
 
 
-# def browse_new_python_interpreter(parent, start_dir):
-#     """Opens file browser where user can select a python interpreter (i.e. python.exe on Windows).
-#
-#     Args:
-#         parent (QWidget): Parent widget for the file dialog and message boxes
-#         start_dir (str): Initial path for the file dialog
-#
-#     Returns:
-#         str: Path to a Python interpreter or None if cancelled
-#     """
-#     title = "Select Python Interpreter"
-#     if sys.platform == "win32":
-#         answer = get_path_from_native_open_file_dialog(parent, start_dir, title + " (e.g. python.exe on Windows)")
-#     else:
-#         initial_path = start_dir if start_dir is not None else home_dir()
-#         # noinspection PyCallByClass, PyTypeChecker, PyArgumentList
-#         answer = QFileDialog.getOpenFileName(parent, title, initial_path)
-#     if answer[0] == "":  # Canceled
-#         return None
-#     # Check that selected file starts with string 'python'
-#     _, selected_file = os.path.split(answer[0])
-#     if not selected_file.lower().startswith("python"):
-#         msg = f"Selected file <b>{selected_file}</b> is not a valid Python interpreter"
-#         # noinspection PyCallByClass, PyArgumentList
-#         QMessageBox.warning(parent, "Invalid Python Interpreter", msg)
-#         return None
-#     return answer[0]
-
-
 def select_conda_executable(parent: QWidget | None, line_edit: QLineEdit) -> None:
     """Opens file browser where user can select a conda executable.
 
@@ -2020,6 +1991,15 @@ def set_combobox_item_invalid_property(combo: QComboBox, item: QStandardItem):
     combo.setProperty("invalid", item_invalid)
     combo.style().unpolish(combo)
     combo.style().polish(combo)
+
+
+def configure_long_text_comboboxes(combos: list[QComboBox]) -> None:
+    """Configures combobox popup lists for displaying long text entries."""
+    min_contents_length = 30
+    for combo in combos:
+        combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        combo.setMinimumContentsLength(min_contents_length)
+        combo.view().setTextElideMode(Qt.TextElideMode.ElideMiddle)
 
 
 def path_in_list(p, p_list):

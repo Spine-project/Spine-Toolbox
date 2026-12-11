@@ -22,7 +22,6 @@ from PySide6.QtCore import QPoint, QSettings, QSize, Qt, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
 from PySide6.QtWidgets import QColorDialog, QMessageBox, QWidget
 from spine_engine.utils.helpers import (
-    get_julia_env,
     resolve_conda_executable,
     resolve_default_julia_executable,
     resolve_gams_executable,
@@ -50,6 +49,7 @@ from ..helpers import (
     select_gams_executable,
     select_work_directory,
     set_combobox_item_invalid_property,
+    configure_long_text_comboboxes,
 )
 from ..link import JumpLink, Link
 from ..project_item_icon import ProjectItemIcon
@@ -369,6 +369,15 @@ class SettingsWidget(SpineDBEditorSettingsMixin, SettingsWidgetBase):
             item.setSizeHint(QSize(128, 44))
         # Ensure this window gets garbage-collected when closed
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        configure_long_text_comboboxes(
+            [
+                self.ui.comboBox_python_interpreters,
+                self.ui.comboBox_python_kernels,
+                self.ui.comboBox_julia_path,
+                self.ui.comboBox_julia_project_path,
+                self.ui.comboBox_julia_kernel,
+            ]
+        )
         self.connect_signals()
         self.read_settings()
         self.ui.lineEdit_work_dir.textChanged.connect(self._handle_work_directory_changed)
