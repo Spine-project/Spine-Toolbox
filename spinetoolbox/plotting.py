@@ -530,6 +530,7 @@ def plot_overlayed(
         y_range=y_range,
         x_axis_type=x_axis_type,
         tools="pan,box_zoom,wheel_zoom,save,reset",
+        tooltips=[(x_label, f"@{x_label}"), (y_label, f"@{y_label}")],
     )
 
     palette = Palette(len(nplots))
@@ -554,19 +555,22 @@ def plot_barchart(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, **selecti
     # NOTE: {x,y}_label is also used to refer to the data in the
     # source (df, grouped df, cds)
     y_label = sdf.columns[-1]
-    tooltips = [(col.capitalize(), f"@{col}") for col in sdf.columns]
     fig_opts = {
         "y_axis_label": y_label,
         "title": title,
         "height": 600,
         "width": 800,
-        "tooltips": tooltips,
     }
     match sdf.shape:
         case _, 2:
             x_label = sdf.columns[0]
             source = sdf
-            fig = figure(x_axis_label=x_label, x_range=sdf.iloc[:, 0].to_list(), **fig_opts)
+            fig = figure(
+                x_axis_label=x_label,
+                x_range=sdf.iloc[:, 0].to_list(),
+                tooltips=[(x_label, f"@{x_label}"), (y_label, f"@{y_label}")],
+                **fig_opts,
+            )
             # major_label_orientation: "vertical" or angle in radians
             fig.xaxis.major_label_orientation = np.pi / 3
         case _, 3:
@@ -577,7 +581,11 @@ def plot_barchart(sdf: pd.DataFrame, nplots: pd.DataFrame, title: str, **selecti
             }
             source = ColumnDataSource(data=_data)
             x_range = FactorRange(*sorted(_data[x_label], key=lambda i: i[0]))
-            fig = figure(x_range=x_range, **fig_opts)
+            fig = figure(
+                x_range=x_range,
+                tooltips=[(x_label, f"@{x_label}"), (str(y_label), f"@{y_label}")],
+                **fig_opts,
+            )
             fig.xaxis.group_label_orientation = np.pi / 2
         case _, ncols if ncols > 3:
             selections = selections if len(selections) else _get_default_selections(sdf)
