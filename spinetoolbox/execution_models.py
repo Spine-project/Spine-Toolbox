@@ -13,19 +13,19 @@
 """Contains a class for storing execution models."""
 
 import os
+from PySide6.QtCore import QModelIndex, QObject, Qt, Signal, Slot
+from PySide6.QtGui import QBrush, QIcon, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QApplication
-from PySide6.QtGui import QStandardItemModel, QStandardItem, QIcon, QBrush
-from PySide6.QtCore import QObject, Qt, Slot, Signal, QModelIndex
-from .kernel_fetcher import KernelFetcher
+from spine_engine.utils.helpers import resolve_current_python_interpreter, resolve_default_julia_executable
 from .helpers import (
-    save_path_to_qsettings,
-    remove_path_from_qsettings,
-    load_list_of_paths_from_qsettings,
-    restore_override_cursor,
-    is_valid_conda_executable,
     COMBOBOX_VALID_ROLE,
+    is_valid_conda_executable,
+    load_list_of_paths_from_qsettings,
+    remove_path_from_qsettings,
+    restore_override_cursor,
+    save_path_to_qsettings,
 )
-from spine_engine.utils.helpers import resolve_default_julia_executable, resolve_current_python_interpreter
+from .kernel_fetcher import KernelFetcher
 
 DEFAULT_SUFFIX = " (default)"
 

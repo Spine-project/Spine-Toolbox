@@ -62,6 +62,7 @@ from .config import (
     SPINE_DB_API_DOCUMENTATION_URL,
     SPINE_TOOLBOX_REPO_URL,
 )
+from .execution_models import ExecutionModels
 from .helpers import (
     ChildCyclingKeyPressFilter,
     ColoredIcon,
@@ -84,7 +85,6 @@ from .helpers import (
     unique_name,
     update_recent_projects,
 )
-from .execution_models import ExecutionModels
 from .kernel_fetcher import KernelFetcher
 from .link import JUMP_COLOR, LINK_COLOR, JumpLink, JumpOrLink, Link
 from .load_project import ProjectLoadingFailed, load_project_dict
@@ -122,7 +122,7 @@ from .spine_db_manager import SpineDBManager
 from .spine_engine_manager import make_engine_manager
 from .widgets import toolbars
 from .widgets.about_widget import AboutWidget
-from .widgets.custom_menus import KernelsPopupMenu, RecentProjectsPopupMenu, PythonPopupMenu, JuliaPopupMenu
+from .widgets.custom_menus import JuliaPopupMenu, KernelsPopupMenu, PythonPopupMenu, RecentProjectsPopupMenu
 from .widgets.custom_qwidgets import ToolBarWidgetAction
 from .widgets.jump_properties_widget import JumpPropertiesWidget
 from .widgets.jupyter_console_widget import JupyterConsoleWidget

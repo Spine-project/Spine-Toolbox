@@ -12,23 +12,27 @@
 
 """Classes for custom context menus and pop-up menus."""
 
-import os
-import stat
-import shutil
 from collections.abc import Callable, Iterable
+import os
+import shutil
+import stat
 from typing import Generic, TypeVar
-from PySide6.QtCore import QPersistentModelIndex, Slot, Qt
+from PySide6.QtCore import QPersistentModelIndex, Qt, Slot
 from PySide6.QtGui import QAction, QIcon
-from PySide6.QtWidgets import QMenu, QWidgetAction, QApplication, QMessageBox, QWidget
-from spinetoolbox.kernel_fetcher import KernelFetcher
-from spinetoolbox.helpers import restore_override_cursor
+from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QWidget, QWidgetAction
+from spine_engine.utils.helpers import resolve_current_python_interpreter, resolve_default_julia_executable
 from spinetoolbox.config import LATEST_PROJECT_VERSION
-from spinetoolbox.helpers import clear_recent_projects, remove_path_from_recent_projects, open_url
+from spinetoolbox.helpers import (
+    clear_recent_projects,
+    open_url,
+    remove_path_from_recent_projects,
+    restore_override_cursor,
+)
+from spinetoolbox.kernel_fetcher import KernelFetcher
 from spinetoolbox.load_project import ProjectLoadingFailed, load_project_dict
 from spinetoolbox.mvcmodels.filter_checkbox_list_model import SimpleFilterCheckboxListModel
 from spinetoolbox.widgets.custom_qwidgets import FilterWidget
 from spinetoolbox.widgets.notification import Notification
-from spine_engine.utils.helpers import resolve_current_python_interpreter, resolve_default_julia_executable
 
 
 class CustomPopupMenu(QMenu):

@@ -14,7 +14,7 @@
 
 import os
 import subprocess
-from PySide6.QtCore import Qt, Signal, Slot, QThread, QProcess
+from PySide6.QtCore import QProcess, Qt, QThread, Signal, Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QDialog, QMessageBox
 from spine_engine.utils.helpers import (
@@ -24,8 +24,8 @@ from spine_engine.utils.helpers import (
 )
 from spinetoolbox.execution_managers import QProcessExecutionManager
 from spinetoolbox.helpers import (
-    get_datetime,
     get_current_item_data,
+    get_datetime,
     set_combobox_item_invalid_property,
 )
 from spinetoolbox.widgets.notification import Notification

@@ -15,13 +15,13 @@
 import pathlib
 import subprocess
 import sys
-import venv
 from tempfile import TemporaryDirectory
-from unittest.mock import MagicMock, patch, Mock
-import pytest
+from unittest.mock import MagicMock, Mock, patch
+import venv
 from PySide6.QtWidgets import QApplication, QWidget
+import pytest
 from spinetoolbox.execution_models import ExecutionModels
-from spinetoolbox.widgets.kernel_manager import MiniPythonKernelManager, MiniJuliaKernelManager, VersionCollector
+from spinetoolbox.widgets.kernel_manager import MiniJuliaKernelManager, MiniPythonKernelManager, VersionCollector
 
 
 @pytest.fixture

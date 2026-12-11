@@ -14,8 +14,8 @@
 
 import json
 import os
-import shutil
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 from unittest import mock
 import pytest

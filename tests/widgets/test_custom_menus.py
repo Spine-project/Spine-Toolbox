@@ -14,10 +14,10 @@
 
 from unittest import mock
 from PySide6.QtWidgets import QMessageBox, QWidget
-from spinetoolbox.widgets.custom_menus import RecentProjectsPopupMenu, PythonContextMenu, JuliaContextMenu
-from spinetoolbox.execution_models import ExecutionModels
 from spinetoolbox.config import LATEST_PROJECT_VERSION
+from spinetoolbox.execution_models import ExecutionModels
 from spinetoolbox.helpers import update_recent_projects
+from spinetoolbox.widgets.custom_menus import JuliaContextMenu, PythonContextMenu, RecentProjectsPopupMenu
 
 
 class TestRecentProjectsPopUpMenu:

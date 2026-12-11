@@ -12,26 +12,26 @@
 
 """Classes for custom QDialogs for julia setup."""
 
-import os
 from enum import IntEnum, auto
+import os
 from typing import Literal, TypeAlias
 from PySide6.QtCore import Qt, Slot
-from PySide6.QtGui import QCursor, QTextCursor, QIcon
+from PySide6.QtGui import QCursor, QIcon, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
+    QComboBox,
     QHBoxLayout,
     QLabel,
     QLayout,
-    QComboBox,
+    QMessageBox,
     QPushButton,
-    QToolButton,
     QRadioButton,
+    QToolButton,
     QVBoxLayout,
     QWidget,
     QWizard,
     QWizardPage,
-    QMessageBox,
 )
 from spine_engine.logger_interface import LoggerInterface
 from spine_engine.utils.helpers import resolve_default_julia_executable
@@ -183,9 +183,7 @@ class SelectJuliaPage(QWizardPage):
         else:
             exe = exe_item.data()["exe"]
         if not os.path.exists(exe):
-            QMessageBox.warning(
-                self, "Julia executable not found", f"The Julia executable '{exe}' does not exist."
-            )
+            QMessageBox.warning(self, "Julia executable not found", f"The Julia executable '{exe}' does not exist.")
             return False
         self.wizard().setProperty("julia_exe", exe)
         self.wizard().setProperty("julia_project", project_item.data()["path"])
