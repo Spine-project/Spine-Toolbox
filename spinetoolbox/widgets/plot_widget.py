@@ -45,7 +45,7 @@ class PlotWidget(QWidget):
     Attributes:
         canvas (QWebEngineView): webview plotting canvas
 
-        html_path (NamedTemporaryFile): managed temporary HTML file rendered by the canvas.
+        html_path (Path): managed temporary HTML file rendered by the canvas.
 
         channel (WebChannel): webchannel for communication from javascript
 
@@ -61,8 +61,12 @@ class PlotWidget(QWidget):
         self._layout = QVBoxLayout(self)
         self.canvas = QWebEngineView()
         self._df: pd.DataFrame | None = None
-        self.html_path = tempfile.NamedTemporaryFile(suffix=".html")
-        self.canvas.setUrl(QUrl.fromLocalFile(self.html_path.name))
+        # NOTE: a NamedTemporaryFile is kept open, and Windows forbids reopening it by name.
+        # Hold the directory instead so the file can be rewritten by the canvas.
+        self._html_dir = tempfile.TemporaryDirectory(suffix="-plot")
+        self.html_path = Path(self._html_dir.name) / "plot.html"
+        self.html_path.touch()
+        self.canvas.setUrl(QUrl.fromLocalFile(str(self.html_path)))
         self._layout.addWidget(self.canvas)
         self._target_size = QSize(800, 600)
 
@@ -101,10 +105,10 @@ class PlotWidget(QWidget):
         self._df = df
 
     def write(self, html_content: str):
-        Path(self.html_path.name).write_bytes(bytes(html_content, "utf8"))
+        self.html_path.write_bytes(bytes(html_content, "utf8"))
         # NOTE: doing a simple canvas.reload() returns cached HTML,
         # setUrl(...) invalidates the cache
-        self.canvas.setUrl(QUrl.fromLocalFile(self.html_path.name))
+        self.canvas.setUrl(QUrl.fromLocalFile(str(self.html_path)))
 
     @Slot(QWebEngineDownloadRequest)
     def save_as_prompt(self, download: QWebEngineDownloadRequest):

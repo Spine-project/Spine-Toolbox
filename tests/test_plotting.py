@@ -15,7 +15,6 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 from itertools import chain
-from pathlib import Path
 from typing import cast
 from unittest.mock import patch
 import numpy
@@ -621,7 +620,7 @@ class TestPlotPivotTableSelection:
 class TestPlotData(TestCaseWithQApplication):
     @staticmethod
     def _html(plot_widget) -> str:
-        return Path(plot_widget.html_path.name).read_text(encoding="utf8")
+        return plot_widget.html_path.read_text(encoding="utf8")
 
     def test_nothing_to_plot(self):
         plot_widget = plot_data([])
