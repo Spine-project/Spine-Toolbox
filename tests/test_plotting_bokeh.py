@@ -192,7 +192,8 @@ def test_layout_figures(example: str, expected: tuple[dict[str, int], ...]):
             if (_expected := counts[key]) == (_actual := actual[key]):
                 continue
             errs.append(f"({example}, figure {i}): expected {_expected}, found {_actual}")
-    assert len(errs) == 0, f"mismatch:\n{'\n'.join(errs)}"
+    msg = "\n".join(errs)
+    assert len(errs) == 0, f"mismatch:\n{msg}"
 
 
 def test_two_time_series_plots():
