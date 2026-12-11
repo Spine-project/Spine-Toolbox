@@ -44,8 +44,12 @@ def execution_models():
 @pytest.fixture
 def wizard(parent_widget, execution_models):
     with (
-        mock.patch("spinetoolbox.widgets.add_up_spine_opt_wizard.ExecutionModels.refresh_julia_executables_model") as mock_refresh_exes,
-        mock.patch("spinetoolbox.widgets.add_up_spine_opt_wizard.ExecutionModels.refresh_julia_projects_model") as mock_refresh_projects,
+        mock.patch(
+            "spinetoolbox.widgets.add_up_spine_opt_wizard.ExecutionModels.refresh_julia_executables_model"
+        ) as mock_refresh_exes,
+        mock.patch(
+            "spinetoolbox.widgets.add_up_spine_opt_wizard.ExecutionModels.refresh_julia_projects_model"
+        ) as mock_refresh_projects,
     ):
         wizard = AddUpSpineOptWizard(parent_widget, execution_models)
         mock_refresh_exes.assert_called_once()
@@ -70,12 +74,12 @@ class TestAddUpSpineOptWizard:
         # Now fake that /some/julia path exists
         with (
             mock.patch("os.path.exists", return_value=True),
-            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess
+            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess,
         ):
             MockQProcess.return_value = MockInstantQProcess(finished_args=(0, MockQProcess.NormalExit))
             wizard.next()
-        assert wizard.property('julia_exe') == "/some/julia"
-        assert wizard.property('julia_project') == "@."
+        assert wizard.property("julia_exe") == "/some/julia"
+        assert wizard.property("julia_project") == "@."
         assert wizard.currentId() == _PageId.CHECK_PREVIOUS_INSTALL
         assert wizard.currentPage().isCommitPage()
         assert wizard.currentPage().buttonText(QWizard.WizardButton.CommitButton) == "Install SpineOpt"
@@ -98,7 +102,7 @@ class TestAddUpSpineOptWizard:
         wizard.currentPage()._julia_project_combobox.setCurrentIndex(2)  # @.
         with (
             mock.patch("os.path.exists", return_value=True),
-            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess
+            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess,
         ):
             curr_ver = "0.10.2"
             stdout = curr_ver.encode()
@@ -128,7 +132,7 @@ class TestAddUpSpineOptWizard:
         wizard.currentPage()._julia_project_combobox.setCurrentIndex(2)  # @.
         with (
             mock.patch("os.path.exists", return_value=True),
-            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess
+            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess,
         ):
             curr_ver = "0.10.2"
             stdout = curr_ver.encode()
@@ -149,7 +153,7 @@ class TestAddUpSpineOptWizard:
         assert wizard.currentPage().title() == "No update available"
         assert wizard.currentPage().isFinalPage()
 
-    def _make_failed_wizard(self,wizard):
+    def _make_failed_wizard(self, wizard):
         wizard.restart()
         assert wizard.currentId() == _PageId.INTRO
         wizard.next()
@@ -158,7 +162,7 @@ class TestAddUpSpineOptWizard:
         wizard.currentPage()._julia_project_combobox.setCurrentIndex(2)  # @.
         with (
             mock.patch("os.path.exists", return_value=True),
-            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess
+            mock.patch("spinetoolbox.execution_managers.QProcess") as MockQProcess,
         ):
             MockQProcess.return_value = MockInstantQProcess(finished_args=(0, MockQProcess.NormalExit))
             wizard.next()
