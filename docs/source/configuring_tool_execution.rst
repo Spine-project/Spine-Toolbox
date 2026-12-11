@@ -261,6 +261,8 @@ and **IJulia** documentation.
    The kernel specification created by Spine Toolbox is associated with the selected Julia executable and Julia
    project. If either changes, a new kernel specification may need to be created.
 
+.. _conda-environments:
+
 Conda Environments
 ******************
 
@@ -298,6 +300,8 @@ the appropriate Jupyter, **ipykernel**, or **IJulia** documentation for details.
 
    If you create new Conda environments or register additional Jupyter kernels while Spine Toolbox is running,
    restarting the application may be necessary before the new kernels become visible.
+
+.. _gams:
 
 GAMS
 ****
