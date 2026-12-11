@@ -41,16 +41,16 @@ not work, Julia may not have been added to your PATH correctly. For instructions
 PATH, see the official Julia documentation:
 https://julialang.org/downloads/platform/
 
-As an alternative, Julia can also be installed directly from Spine Toolbox. Open **File -> Settings** and select the
-**Tools** page. The **Install Julia** button launches a cross-platform installation wizard that uses Python's
-``jill`` package to download and install the latest available Julia release. This can be a convenient option if
-Julia is not already installed on your system.
+As an alternative, Julia can also be installed directly from Spine Toolbox. Open :menuselection:`File --> Settings...`
+and select the **Tools** page. The **Install Julia** button launches a cross-platform installation wizard that uses
+Python's ``jill`` package to download and install the latest available Julia release. This can be a convenient option
+if Julia is not already installed on your system.
 
 After installation, verify that Spine Toolbox can locate your Julia installation:
 
 #. Start Spine Toolbox
 
-#. Select **File -> Settings** from the main menu and open the *Tools* page.
+#. Select :menuselection:`File --> Settings...` from the main menu and open the *Tools* page.
 
 #. Confirm that the **Default Julia executable** field contains the path to your Julia executable. If Julia was added
    to your system PATH correctly, Spine Toolbox should detect it automatically.
@@ -70,8 +70,8 @@ Installing SpineOpt.jl
 **SpineOpt.jl** currently supports Julia versions from the current long-term support (LTS) release onward. At the
 time of writing, this includes Julia 1.10 (LTS) through Julia 1.13.4 (latest stable release).
 
-After installing Julia, you can install **SpineOpt.jl** from Spine Toolbox. Open **File -> Settings** and select the
-**Tools** page. Then click **Add/Update SpineOpt** to open the **SpineOpt Installer** wizard.
+After installing Julia, you can install **SpineOpt.jl** from Spine Toolbox. Open :menuselection:`File --> Settings...`
+and select the **Tools** page. Then click **Add/Update SpineOpt** to open the **SpineOpt Installer** wizard.
 
 .. image:: img/spineopt_install_guide/spineopt_wizard_page1.png
    :align: center

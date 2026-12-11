@@ -52,7 +52,7 @@ Global execution settings
 Only Python and Julia Tools support multiple execution methods. GAMS Tools and Executable Tools use the execution
 settings configured for their respective Tool types.
 
-Execution settings can be configured globally on the **Tools** page in **File -> Settings**.
+Execution settings can be configured globally on the **Tools** page in :menuselection:`File --> Settings...`.
 
 .. image:: img/settings/settings_tools_default.png
    :align: center
@@ -117,9 +117,9 @@ Python interpreter
 When the **Python interpreter** execution method is selected, Spine Toolbox executes the Tool using the configured
 Python interpreter.
 
-Python interpreters can be managed on the **Tools** page in **File -> Settings**. To add a Python interpreter, click
-**Add Existing Python** and select a specific ``python.exe`` from your system. You can also select Python interpreters
-from virtual environments.
+Python interpreters can be managed on the **Tools** page in :menuselection:`File --> Settings...`. To add a Python
+interpreter, click **Add Existing Python** and select a specific ``python.exe`` from your system. You can also
+select Python interpreters from virtual environments.
 
 To remove a Python interpreter from the list, right-click it and select **Remove from list**. This does not uninstall
 Python; it only removes the interpreter from Spine Toolbox's configuration.
@@ -127,10 +127,10 @@ Python; it only removes the interpreter from Spine Toolbox's configuration.
 Jupyter Kernel
 --------------
 
-Executing Python Tools using a Jupyter kernel requires a kernel specification to be installed for the Python environment
-you want to use. These kernel definitions are referred to as kernel specifications (kernel specs). Kernel specs
-can be installed manually or created using the **Python Kernel Manager** available on the **Tools** page in
-**File -> Settings**.
+Executing Python Tools using a Jupyter kernel requires a kernel specification to be installed for the Python
+environment you want to use. These kernel definitions are referred to as kernel specifications (kernel specs). Kernel
+specs can be installed manually or created using the **Python Kernel Manager** available on the **Tools** page
+in :menuselection:`File --> Settings...`.
 
 Open the Python Kernel Manager by clicking the **Manage Python Kernels** button.
 
@@ -161,10 +161,10 @@ Wait until the installation completes successfully.
    :align: center
    :width: 55%
 
-Close the wizard and return to the **Tools** page in **File -> Settings**. The newly created kernel will be available
-in the **Python Jupyter Kernel** field and can be selected as the default kernel for Python Tools that use the
-**Jupyter kernel** execution method. If a required kernel is not available, or if you need to recreate a kernel
-specification, you can use the **Python Kernel Manager** again.
+Close the wizard and return to the **Tools** page in :menuselection:`File --> Settings...`. The newly created kernel
+will be available in the **Python Jupyter Kernel** field and can be selected as the default kernel for Python Tools
+that use the **Jupyter kernel** execution method. If a required kernel is not available, or if you need to recreate
+a kernel specification, you can use the **Python Kernel Manager** again.
 
 Advanced users who prefer to install or manage kernel specifications manually should refer to the official Jupyter
 and **ipykernel** documentation.
@@ -193,7 +193,7 @@ Julia executable & environment
 When the **Julia executable & environment** execution method is selected, Spine Toolbox executes the Tool using the
 configured Julia executable and Julia environment.
 
-Julia executables and environments can be managed on the **Tools** page in **File -> Settings**.
+Julia executables and environments can be managed on the **Tools** page in :menuselection:`File --> Settings...`.
 
 To add a Julia executable, click **Add Existing Julia** and select the Julia executable from your system.
 
@@ -205,8 +205,8 @@ Jupyter Kernel
 
 Executing Julia Tools using a Jupyter kernel requires a kernel specification to be installed for the Julia environment
 you want to use. These kernel definitions are referred to as kernel specifications (kernel specs). Kernel specs can
-be installed manually or created using the **Julia Kernel Manager** available on the **Tools** page in
-**File -> Settings**.
+be installed manually or created using the **Julia Kernel Manager** available on the **Tools** page
+in :menuselection:`File --> Settings...`.
 
 Open the Julia Kernel Manager by clicking the **Manage Julia Kernels** button.
 
@@ -236,9 +236,9 @@ Wait until the installation completes successfully.
    :align: center
    :width: 55%
 
-Close the wizard and return to the **Tools** page in **File -> Settings**. The newly created kernel will be available
-in the **Julia Jupyter Kernel** field and can be selected as the default kernel for Julia Tools that use the
-**Jupyter kernel** execution method.
+Close the wizard and return to the **Tools** page in :menuselection:`File --> Settings...`. The newly created kernel
+will be available in the **Julia Jupyter Kernel** field and can be selected as the default kernel for Julia Tools
+that use the **Jupyter kernel** execution method.
 
 If a required kernel is not available, or if you need to recreate a kernel specification, you can use the
 **Julia Kernel Manager** again.
@@ -268,9 +268,9 @@ Spine Toolbox can use Jupyter kernels created outside the application, including
 environments.
 
 To enable Conda integration, specify the Conda executable in the **Conda executable** field on the **Tools** page
-in **File -> Settings**. After a valid Conda executable has been selected, Spine Toolbox automatically reloads the
-available Jupyter kernels. Kernels associated with Conda environments then become available in the kernel selection
-fields throughout the application.
+in :menuselection:`File --> Settings...`. After a valid Conda executable has been selected, Spine Toolbox
+automatically reloads the available Jupyter kernels. Kernels associated with Conda environments then become available
+in the kernel selection fields throughout the application.
 
 In general, if Jupyter can see the kernel, Spine Toolbox can see the kernel. Kernels registered manually appear in the
 same kernel selection fields as kernels created using the Python Kernel Manager or Julia Kernel Manager.
@@ -289,7 +289,7 @@ Register the environment as a Jupyter kernel::
    python -m ipykernel install --user --name test --display-name "Python (test)"
 
 The newly registered kernel should become available in Spine Toolbox in the **Python Jupyter Kernel** field on the
-**Tools** page in **File -> Settings**.
+**Tools** page in :menuselection:`File --> Settings...`.
 
 Kernels can also be created manually for Julia environments and other Jupyter-supported languages. Please refer to
 the appropriate Jupyter, **ipykernel**, or **IJulia** documentation for details.
@@ -316,7 +316,7 @@ https://www.gams.com/download/
 
    The bitness (32-bit or 64-bit) of GAMS must match the bitness of the Python interpreter used by Spine Toolbox.
 
-The GAMS executable can be configured on the **Tools** page in **File -> Settings**.
+The GAMS executable can be configured on the **Tools** page in :menuselection:`File --> Settings...`.
 
 By default, Spine Toolbox attempts to locate GAMS automatically using the system configuration. You can override
 the detected installation by selecting a different GAMS executable manually.

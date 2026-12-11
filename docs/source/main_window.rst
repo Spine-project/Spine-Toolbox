@@ -35,7 +35,7 @@ workflow items. The |stop| button stops the current execution.
 
 .. tip::
 
-   You can configure the Python and Julia environments used by Spine Toolbox in **File -> Settings**.
+   You can configure the Python and Julia environments used by Spine Toolbox in :menuselection:`File --> Settings...`.
 
 The main window layout is customizable. Dock widgets and the toolbar can be moved, rearranged, resized, hidden,
 and restored as needed.

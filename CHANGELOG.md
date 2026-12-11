@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.1.0/)
 ### Changed
 
 - Execution method configuration for Julia and Python Tools has been redesigned. 
-  Default execution methods are now configured in File → Settings → Tools, while 
+  Default execution methods are now configured in **File -> Settings... -> Tools**, while 
   individual Tools can inherit the default or use a Tool-specific override in 
   Tool Properties.
 - Moved execution method selection for Julia, Python, and Executable Tools from 

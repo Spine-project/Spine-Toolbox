@@ -12,8 +12,8 @@
 Settings
 ********
 
-You can open Spine Toolbox settings from the main window menu **File -> Settings...**, or by
-pressing **Ctrl+,**. Settings are categorized into five tabs;
+You can open Spine Toolbox settings from the main window menu :menuselection:`File --> Settings...`, or by
+pressing :kbd:`Ctrl+,`. Settings are categorized into five tabs;
 *General*, *Tools*, *Db editor*, *Spec. editors* and *Engine*.
 In addition to application settings, each project item has user adjustable
 properties (See :ref:`Project Items`). See also :ref:`configuring tool execution`
